@@ -47,6 +47,11 @@ Formulário completo + prévia ao vivo do que está sendo criado. Abrem pelos bo
 
 `onboarding.html` — fluxo de primeiro acesso em 6 passos (boas-vindas → conectar contas → renda → compromissos → meta de comprometimento → pronto), em tela cheia, terminando no dashboard. Linkado no rodapé do dashboard.
 
+### Edição e exclusão
+
+- **Editar:** as telas de cadastro abrem em modo edição via `?id=` (título "editar", campos pré-preenchidos, botão "salvar alterações"). Links "editar" nos detalhes de dívida/receita e na lista de dívidas.
+- **Excluir:** ação com confirmação em duas etapas (sem diálogo nativo) nas telas de detalhe (dívida e receita, com estado "removida") e inline nas movimentações de despesas.
+
 ## Identidade (Pragma)
 
 - **Cores:** preto profundo `#0A0A0A`, creme `#F4F1EA`, terracota `#B5532A` (só acento). Terracota sinaliza atenção/risco; neutros sinalizam saudável — para manter a paleta de 3 cores.

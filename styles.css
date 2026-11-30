@@ -386,6 +386,23 @@ h1, h2, h3, h4 {
 
 .deadpan { color: var(--ink-40); font-size: 0.8rem; }
 
+/* ações: editar / excluir */
+.actionbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.btn.danger { background: transparent; border-color: color-mix(in srgb, var(--terra) 45%, var(--rule)); color: var(--terra); }
+.btn.danger:hover { background: var(--terra); border-color: var(--terra); color: #fff; opacity: 1; }
+.confirm { display: inline-flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 0.84rem; color: var(--terra); }
+.rowact { display: inline-flex; gap: 12px; align-items: center; margin-left: 14px; }
+.rowact a, .rowact button {
+  font-family: var(--sans); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--ink-40); background: transparent; border: 0; cursor: pointer; padding: 0;
+}
+.rowact a:hover { color: var(--ink); }
+.rowact button:hover { color: var(--terra); }
+.removed-note {
+  border: 1px solid color-mix(in srgb, var(--terra) 30%, var(--rule)); padding: 22px 24px;
+  display: flex; gap: 14px; align-items: center; flex-wrap: wrap;
+}
+
 /* link de volta (telas de detalhe) */
 .backlink {
   display: inline-flex; align-items: center; gap: 8px;

@@ -47,6 +47,12 @@
         </div>
       </header>
 
+      <div class="actionbar" style="margin-top:20px">
+        <a class="btn ghost" id="btnEditar" href="#">editar</a>
+        <button class="btn danger" data-action="excluir">excluir</button>
+        <span class="deadpan" id="delMsg"></span>
+      </div>
+
       <section class="section">
         <div class="metrics" id="elMetrics"></div>
         <div class="meter" style="margin-top:28px">
@@ -174,6 +180,20 @@
   ].map(function (r) {
     return '<div class="row"><div class="rt"><b>' + r[0] + '</b></div><div class="rv"><div class="a" style="font-size:0.95rem">' + r[1] + '</div></div></div>';
   }).join("") + (d.nota ? '<p class="deadpan" style="margin-top:12px">' + d.nota + '</p>' : "");
+
+  var key = DEBTS[id] ? id : "financiamento";
+  document.getElementById("btnEditar").href = "nova-divida.html?id=" + key;
+  document.addEventListener("click", function (ev) {
+    if (ev.target.closest("[data-action='excluir']")) {
+      document.getElementById("delMsg").innerHTML = '<span class="confirm">excluir definitivamente? <button class="btn danger" data-action="excluir-sim" style="padding:6px 12px">excluir</button><button class="btn ghost" data-action="excluir-nao" style="padding:6px 12px">cancelar</button></span>';
+      return;
+    }
+    if (ev.target.closest("[data-action='excluir-nao']")) { document.getElementById("delMsg").textContent = ""; return; }
+    if (ev.target.closest("[data-action='excluir-sim']")) {
+      document.querySelector(".main .wrap").innerHTML = '<a href="dividas.html" class="backlink">← dívidas</a><div style="padding-top:40px"><div class="removed-note"><div style="flex:1"><b>' + d.n + ' removida.</b><div class="deadpan">No protótipo nada é persistido — a ação está pronta para integrar ao backend.</div></div><a class="btn ghost" href="dividas.html">voltar para dívidas</a></div></div>';
+      return;
+    }
+  });
 })();
 </script>
 </body>

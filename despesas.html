@@ -66,7 +66,7 @@
             <div class="section-title"><h2>movimentações recentes</h2><span class="note">categorizadas pela IA</span><span class="spacer"></span><a class="btn" href="novo-lancamento.html">+ novo lançamento</a></div>
             <div class="table-scroll">
               <table class="table">
-                <thead><tr><th>descrição</th><th>categoria</th><th class="r">valor</th></tr></thead>
+                <thead><tr><th>descrição</th><th>categoria</th><th class="r">valor</th><th></th></tr></thead>
                 <tbody id="txBody"></tbody>
               </table>
             </div>
@@ -149,9 +149,13 @@
     { d: "Uber", c: "transporte", v: 29 }
   ];
   var ALL = ["moradia", "alimentação", "supermercado", "restaurantes", "transporte", "combustível", "saúde", "academia", "assinaturas", "lazer", "viagens", "compras", "educação", "pets", "impostos", "outros"];
+  var confirmIdx = -1;
   function renderTx() {
     document.getElementById("txBody").innerHTML = tx.map(function (t, i) {
-      return '<tr><td class="name">' + t.d + '</td><td><button class="chip" data-tx="' + i + '" style="cursor:pointer">' + t.c + '</button></td><td class="r amt num">' + brl(t.v) + '</td></tr>';
+      var act = confirmIdx === i
+        ? '<span class="confirm">excluir? <button class="btn danger" data-delsim="' + i + '" style="padding:4px 10px">sim</button><button class="btn ghost" data-delnao="1" style="padding:4px 10px">não</button></span>'
+        : '<span class="rowact"><a href="novo-lancamento.html">editar</a><button data-del="' + i + '">excluir</button></span>';
+      return '<tr><td class="name">' + t.d + '</td><td><button class="chip" data-tx="' + i + '" style="cursor:pointer">' + t.c + '</button></td><td class="r amt num">' + brl(t.v) + '</td><td class="r">' + act + '</td></tr>';
     }).join("");
   }
   renderTx();
@@ -176,6 +180,11 @@
 
   // interações
   document.addEventListener("click", function (ev) {
+    var del = ev.target.closest("[data-del]");
+    if (del) { confirmIdx = +del.getAttribute("data-del"); renderTx(); return; }
+    if (ev.target.closest("[data-delnao]")) { confirmIdx = -1; renderTx(); return; }
+    var ds = ev.target.closest("[data-delsim]");
+    if (ds) { var di = +ds.getAttribute("data-delsim"); var rem = tx[di]; tx.splice(di, 1); confirmIdx = -1; renderTx(); document.getElementById("txMsg").textContent = '"' + rem.d + '" removido. No protótipo nada é persistido.'; return; }
     var chip = ev.target.closest("[data-tx]");
     if (chip) {
       var i = +chip.getAttribute("data-tx");

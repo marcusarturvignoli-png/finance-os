@@ -35,9 +35,9 @@
     <div class="wrap">
       <a href="receitas.html" class="backlink">← receitas</a>
       <header class="page-head" style="padding-top:18px">
-        <div class="eyebrow">módulo 03 · cadastro</div>
-        <h1>nova receita.</h1>
-        <p class="lede">Registre uma entrada — fixa ou variável. <em>Para renda variável, o sistema trabalha com média e cenário conservador.</em></p>
+        <div class="eyebrow" id="eyebrow">módulo 03 · cadastro</div>
+        <h1 id="title">nova receita.</h1>
+        <p class="lede" id="lede">Registre uma entrada — fixa ou variável. <em>Para renda variável, o sistema trabalha com média e cenário conservador.</em></p>
       </header>
 
       <section class="section">
@@ -72,9 +72,10 @@
 
             <div id="varBox" class="note-card" style="margin-top:24px" hidden><span class="lab">variável</span><p>Como é renda variável, as projeções do mês vão usar o <b>cenário conservador</b> (média histórica menos a oscilação típica), não o valor cheio.</p></div>
 
-            <div style="display:flex;gap:12px;align-items:center;margin-top:30px">
-              <button class="btn terra" data-action="salvar">salvar receita</button>
+            <div class="actionbar" style="margin-top:30px">
+              <button class="btn terra" data-action="salvar" id="btnSalvar">salvar receita</button>
               <a href="receitas.html" class="btn ghost">cancelar</a>
+              <button class="btn danger" data-action="excluir" id="btnExcluir" hidden>excluir</button>
               <span class="deadpan" id="msg"></span>
             </div>
           </form>
@@ -113,6 +114,35 @@
   function brl(v) { return "R$ " + Math.round(v).toLocaleString("pt-BR"); }
   var recebida = false;
 
+  // modo edição via ?id=
+  var SRC = {
+    salario: { n: "Salário líquido", tipo: "salário", rec: "mensal", valor: 8500, data: "dia 05", conta: "Itaú", recebida: true },
+    rendimentos: { n: "Rendimentos", tipo: "rendimentos", rec: "mensal", valor: 350, data: "dia 10", conta: "Itaú", recebida: true },
+    comissoes: { n: "Comissão de vendas", tipo: "comissões", rec: "variavel", valor: 1200, data: "dia 28", conta: "Nubank", recebida: false },
+    aluguel: { n: "Aluguel de quitinete", tipo: "receita extra", rec: "mensal", valor: 1200, data: "dia 08", conta: "Inter", recebida: true }
+  };
+  var editId = new URLSearchParams(location.search).get("id");
+  var editing = editId && SRC[editId];
+  if (editing) {
+    var ed = SRC[editId];
+    document.getElementById("f-fonte").value = ed.n;
+    document.getElementById("f-tipo").value = ed.tipo;
+    document.getElementById("f-rec").value = ed.rec;
+    document.getElementById("f-valor").value = ed.valor.toLocaleString("pt-BR");
+    document.getElementById("f-data").value = ed.data;
+    document.getElementById("f-conta").value = ed.conta;
+    recebida = ed.recebida;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-toggle='receb']"), function (c) {
+      c.setAttribute("data-on", (c.getAttribute("data-val") === "sim") === recebida ? "true" : "false");
+    });
+    document.getElementById("eyebrow").textContent = "módulo 03 · edição";
+    document.getElementById("title").textContent = "editar receita.";
+    document.getElementById("lede").innerHTML = "Ajuste os dados de <em>" + ed.n.toLowerCase() + "</em>.";
+    document.getElementById("btnSalvar").textContent = "salvar alterações";
+    document.getElementById("btnExcluir").hidden = false;
+    document.title = "finance os — editar receita";
+  }
+
   function update() {
     var fonte = val("f-fonte") || "nova receita";
     var tipo = val("f-tipo"); var rec = document.getElementById("f-rec").value;
@@ -145,7 +175,17 @@
       var fonte = val("f-fonte"); var msg = document.getElementById("msg");
       if (!fonte) { msg.textContent = "Informe ao menos a fonte."; msg.classList.add("terra"); return; }
       msg.classList.remove("terra");
-      msg.textContent = '"' + fonte + '" seria registrada. No protótipo nada é persistido.';
+      msg.textContent = editing ? 'Alterações em "' + fonte + '" salvas. No protótipo nada é persistido.' : '"' + fonte + '" seria registrada. No protótipo nada é persistido.';
+      return;
+    }
+    if (ev.target.closest("[data-action='excluir']")) {
+      document.getElementById("msg").innerHTML = '<span class="confirm">excluir esta receita definitivamente? <button class="btn danger" data-action="excluir-sim" style="padding:6px 12px">excluir</button><button class="btn ghost" data-action="excluir-nao" style="padding:6px 12px">cancelar</button></span>';
+      return;
+    }
+    if (ev.target.closest("[data-action='excluir-nao']")) { document.getElementById("msg").textContent = ""; return; }
+    if (ev.target.closest("[data-action='excluir-sim']")) {
+      document.querySelector(".section").innerHTML = '<div class="removed-note"><div style="flex:1"><b>Receita removida.</b><div class="deadpan">No protótipo nada é persistido.</div></div><a class="btn ghost" href="receitas.html">voltar para receitas</a></div>';
+      return;
     }
   });
 
