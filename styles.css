@@ -386,6 +386,18 @@ h1, h2, h3, h4 {
 
 .deadpan { color: var(--ink-40); font-size: 0.8rem; }
 
+/* estado vazio (primeiro uso) */
+.empty-state { display: none; flex-direction: column; align-items: flex-start; gap: 16px; padding: 52px 0 64px; max-width: 54ch; }
+.empty-state .ico { opacity: 0.9; }
+.empty-state h2 { font-size: clamp(1.7rem, 4vw, 2.2rem); font-weight: 500; }
+.empty-state p { color: var(--ink-60); font-size: 1rem; margin: 0; }
+.empty-state .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+.empty-steps { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--rule); width: 100%; max-width: 440px; }
+.empty-steps li { display: flex; gap: 14px; align-items: baseline; padding: 13px 0; border-bottom: 1px solid var(--rule-soft); font-size: 0.95rem; }
+.empty-steps li span { font-family: var(--serif); color: var(--terra); width: 22px; flex: none; }
+body[data-empty="true"] .wrap:has(.empty-state) .section { display: none; }
+body[data-empty="true"] .wrap:has(.empty-state) .empty-state { display: flex; }
+
 /* ações: editar / excluir */
 .actionbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .btn.danger { background: transparent; border-color: color-mix(in srgb, var(--terra) 45%, var(--rule)); color: var(--terra); }
