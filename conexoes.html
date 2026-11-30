@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Finance OS — integração bancária via Open Finance: instituições conectadas, permissões e sincronização.">
+<title>finance os — conexões</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="orbital" width="32" height="32" viewBox="0 0 100 100" aria-hidden="true"><path class="arc" d="M76.54 25.68 A36 36 0 1 1 63.78 16.74" stroke-width="9"/><circle class="dot" cx="50" cy="50" r="12"/></svg>
+      <div><span class="wordmark">finance os</span><span class="sub">by pragma</span></div>
+    </div>
+    <nav class="nav" data-open="false">
+      <a href="index.html">dashboard <span class="step">01</span></a>
+      <a href="conexoes.html" aria-current="page">conexões <span class="step">02</span></a>
+      <a href="receitas.html">receitas <span class="step">03</span></a>
+      <a href="despesas.html">despesas <span class="step">04</span></a>
+      <a href="dividas.html">dívidas <span class="step">05</span></a>
+    </nav>
+    <button class="menu-btn" data-action="toggle-menu">menu</button>
+    <div class="side-foot">
+      <div class="person"><span class="ava">MV</span><div><b>Marcus V.</b><span>conta pessoal</span></div></div>
+      <button class="theme-toggle" data-action="toggle-theme">modo escuro</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="wrap">
+      <header class="page-head">
+        <div class="eyebrow">módulo 02 · open finance</div>
+        <h1>conexões.</h1>
+        <p class="lede">Suas contas e cartões conectados por Open Finance, com <em>consentimento explícito e sem jamais guardar sua senha do banco.</em> O sistema importa saldos e movimentações, reconhece o que é transferência entre contas suas e descarta duplicatas.</p>
+      </header>
+
+      <section class="section">
+        <div class="metrics">
+          <div class="metric"><div class="k">instituições</div><div class="v num">3</div><div class="foot">conectadas e ativas</div></div>
+          <div class="metric"><div class="k">contas &amp; cartões</div><div class="v num">5</div><div class="foot">3 contas · 2 cartões</div></div>
+          <div class="metric"><div class="k">última sincronização</div><div class="v sm num" id="lastSync">há 2 h</div><div class="foot">automática, a cada 6h</div></div>
+          <div class="metric accent"><div class="k">importadas no mês</div><div class="v num">142</div><div class="foot">transações reconhecidas</div></div>
+        </div>
+      </section>
+
+      <!-- instituições -->
+      <section class="section">
+        <div class="section-title">
+          <h2>instituições conectadas</h2>
+          <span class="note">status e permissões</span>
+          <span class="spacer"></span>
+          <button class="btn ghost" data-action="sync-all">sincronizar tudo</button>
+        </div>
+        <div id="instList"></div>
+      </section>
+
+      <!-- conectar nova -->
+      <section class="section">
+        <div class="cols">
+          <div>
+            <div class="section-title"><h2>conectar instituição</h2></div>
+            <p class="quiet" style="max-width:50ch">A conexão é feita por um provedor autorizado de Open Finance (Pluggy / Belvo). Você autentica no ambiente do próprio banco e autoriza o compartilhamento — o Finance OS recebe apenas os dados, nunca as credenciais.</p>
+            <div class="chips" style="margin-top:18px">
+              <span class="chip">Banco do Brasil</span><span class="chip">Bradesco</span><span class="chip">Santander</span>
+              <span class="chip">Caixa</span><span class="chip">C6</span><span class="chip">BTG</span><span class="chip">Mercado Pago</span><span class="chip">+ 40</span>
+            </div>
+            <button class="btn terra" data-action="connect" style="margin-top:22px">+ conectar nova instituição</button>
+            <p class="deadpan" id="connectMsg" style="margin-top:14px">Você será levado ao ambiente seguro do banco para consentir o compartilhamento.</p>
+          </div>
+          <div>
+            <div class="section-title"><h2>como funciona</h2></div>
+            <ol style="margin:0;padding-left:1.1rem;color:var(--ink-80);font-size:0.9rem;line-height:1.9">
+              <li>Você escolhe a instituição e o provedor abre o ambiente oficial do banco.</li>
+              <li>Autentica no banco e <b>consente</b> o compartilhamento de dados.</li>
+              <li>O Finance OS recebe saldos, transações e dados de fatura.</li>
+              <li>A sincronização se repete a cada 6 horas, ou quando você pedir.</li>
+            </ol>
+            <p class="pull" style="margin-top:24px">o banco autentica você. nós só lemos o que você autorizou.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- consentimento & permissões -->
+      <section class="section">
+        <div class="section-title"><h2>consentimento &amp; permissões</h2><span class="note">o que você compartilhou</span></div>
+        <div class="table-scroll">
+          <table class="table">
+            <thead><tr><th>dado compartilhado</th><th>finalidade</th><th>validade do consentimento</th><th class="r">situação</th></tr></thead>
+            <tbody>
+              <tr><td class="name">saldos de conta</td><td class="quiet">disponível hoje e projeção</td><td class="num quiet">até 10/05/2026</td><td class="r"><span class="status ok">ativo</span></td></tr>
+              <tr><td class="name">transações (12 meses)</td><td class="quiet">categorização e médias</td><td class="num quiet">até 10/05/2026</td><td class="r"><span class="status ok">ativo</span></td></tr>
+              <tr><td class="name">dados de cartão e fatura</td><td class="quiet">faturas abertas e limites</td><td class="num quiet">até 10/05/2026</td><td class="r"><span class="status ok">ativo</span></td></tr>
+              <tr><td class="name">limite e dívidas</td><td class="quiet">saldo devedor e parcelas</td><td class="num quiet">expira em 9 dias</td><td class="r"><span class="status alert">renovar</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note-card" style="margin-top:22px"><span class="lab">segurança</span><p>O Finance OS <b>nunca armazena a senha do seu banco</b>. O acesso é um consentimento revogável a qualquer momento, aqui ou no app da própria instituição.</p></div>
+      </section>
+
+      <!-- o que a sincronização identificou -->
+      <section class="section">
+        <div class="section-title"><h2>o que a sincronização identificou</h2><span class="note">limpeza automática dos dados</span></div>
+        <div class="cols even">
+          <div>
+            <div class="note-card"><span class="lab">transferência</span><p><b>R$ 2.000</b> do Itaú para o Nubank reconhecidos como <b>movimentação entre contas suas</b> — não contam como receita nem despesa.</p></div>
+            <div class="note-card"><span class="lab">duplicada</span><p>Lançamento de <b>R$ 39,90</b> aparecendo em duas contas no mesmo dia foi marcado como possível duplicata.</p></div>
+          </div>
+          <div>
+            <div class="note-card"><span class="lab">débito</span><p><b>28 compras no débito</b> identificadas e classificadas automaticamente por categoria.</p></div>
+            <div class="note-card"><span class="lab">manual</span><p>Algo faltando? Você pode <b>lançar manualmente</b> ou forçar uma nova sincronização a qualquer momento.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="foot">
+        <div class="mk"><svg class="orbital" width="18" height="18" viewBox="0 0 100 100" aria-hidden="true"><path class="arc" d="M76.54 25.68 A36 36 0 1 1 63.78 16.74" stroke-width="9"/><circle class="dot" cx="50" cy="50" r="12"/></svg><span class="serif" style="font-size:1rem">finance os</span></div>
+        Protótipo navegável · módulo 02 de 05. Dados fictícios em BRL.
+      </footer>
+    </div>
+  </main>
+</div>
+
+<script src="app.js"></script>
+<script>
+(function () {
+  "use strict";
+  var insts = [
+    { n: "Nubank", m: "nu", accts: "1 conta · 1 cartão", sync: "há 2 h", st: "ok", consent: "consentimento até 10/05/2026" },
+    { n: "Itaú", m: "it", accts: "1 conta · 1 cartão", sync: "há 2 h", st: "ok", consent: "consentimento até 10/05/2026" },
+    { n: "Inter", m: "in", accts: "1 conta", sync: "há 3 dias", st: "warn", consent: "consentimento expira em 9 dias" }
+  ];
+  function render() {
+    document.getElementById("instList").innerHTML = insts.map(function (i, idx) {
+      var badge = i.st === "ok"
+        ? '<span class="status ok">sincronizada</span>'
+        : '<span class="status alert">reconectar</span>';
+      return '<div class="row">' +
+        '<span class="mark">' + i.m + '</span>' +
+        '<div class="rt"><b>' + i.n + '</b><span>' + i.accts + ' · ' + i.consent + '</span></div>' +
+        '<div style="display:flex;align-items:center;gap:16px;margin-left:auto">' +
+          '<span class="deadpan num">atualizado ' + i.sync + '</span>' +
+          badge +
+          '<button class="btn ghost" data-sync="' + idx + '" style="padding:7px 12px;font-size:0.74rem">sincronizar</button>' +
+        '</div></div>';
+    }).join("");
+  }
+  render();
+
+  document.addEventListener("click", function (ev) {
+    var one = ev.target.closest("[data-sync]");
+    if (one) {
+      var i = +one.getAttribute("data-sync");
+      insts[i].sync = "agora"; insts[i].st = "ok";
+      insts[i].consent = insts[i].consent.replace("expira em 9 dias", "até 10/05/2026");
+      render();
+      document.getElementById("lastSync").textContent = "agora";
+      return;
+    }
+    if (ev.target.closest("[data-action='sync-all']")) {
+      insts.forEach(function (x) { x.sync = "agora"; x.st = "ok"; });
+      render();
+      document.getElementById("lastSync").textContent = "agora";
+    }
+    if (ev.target.closest("[data-action='connect']")) {
+      document.getElementById("connectMsg").textContent = "No protótipo, aqui abriria o fluxo de consentimento do provedor (Pluggy / Belvo) no ambiente do banco.";
+    }
+  });
+})();
+</script>
+</body>
+</html>

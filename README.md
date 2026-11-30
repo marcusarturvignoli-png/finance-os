@@ -15,6 +15,7 @@ Responde, o tempo todo, às 5 perguntas-chave:
 | Página | Módulo | Conteúdo |
 |---|---|---|
 | `index.html` | 01 · Dashboard | Saúde financeira, 5 perguntas, projeção de saldo, contas (Open Finance), despesas e insights |
+| `conexoes.html` | 02 · Open Finance | Instituições conectadas, status de sincronização, consentimento e permissões, detecção de transferências próprias e duplicatas (nunca armazena senha) |
 | `receitas.html` | 03 · Receitas | Fontes (salário, pró-labore, lucros, rendimentos, comissões, extras), previsto × recebido, renda variável com média histórica e cenário conservador |
 | `despesas.html` | 04 · Despesas | Categorização automática, reclassificação que "ensina" a IA, categorias personalizadas, recorrências/assinaturas e aumentos incomuns |
 | `dividas.html` | 05 · Dívidas | Cadastro completo de compromissos (empréstimos, financiamentos, parcelados, cartões, consórcios), saldo devedor, juros, antecipação |
