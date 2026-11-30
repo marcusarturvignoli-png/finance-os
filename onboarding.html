@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Finance OS — primeiro acesso: configure contas, renda e compromissos em poucos passos.">
+<title>finance os — primeiros passos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .ob { min-height: 100vh; display: flex; flex-direction: column; }
+  .ob-top {
+    display: flex; align-items: center; gap: 12px;
+    padding: 22px max(var(--gutter), env(safe-area-inset-left, 0px));
+    border-bottom: 1px solid var(--rule);
+  }
+  .ob-top .wordmark { font-family: var(--serif); font-size: 1.2rem; font-weight: 500; letter-spacing: -0.02em; }
+  .ob-top .count { margin-left: auto; font-family: var(--sans); font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-40); }
+  .ob-bar { height: 2px; background: var(--rule); }
+  .ob-bar i { display: block; height: 100%; background: var(--terra); width: 16%; transition: width 0.4s ease; }
+  .ob-body { flex: 1; display: grid; place-items: center; padding: 48px max(var(--gutter), env(safe-area-inset-left, 0px)); }
+  .ob-card { width: min(680px, 100%); }
+  .step { display: none; }
+  .step[data-active="true"] { display: block; animation: rise 0.4s ease; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .step .eyebrow { margin-bottom: 14px; }
+  .step h1 { font-size: clamp(2rem, 5vw, 2.9rem); font-weight: 500; }
+  .step .lede { margin-top: 14px; color: var(--ink-60); font-size: 1.02rem; max-width: 56ch; }
+  .step .lede em { font-family: var(--serif); font-style: italic; color: var(--ink); }
+  .qlist { margin: 28px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+  .qlist li { display: flex; gap: 16px; align-items: baseline; padding: 15px 0; border-bottom: 1px solid var(--rule-soft); font-size: 1rem; }
+  .qlist li span { font-family: var(--serif); color: var(--terra); font-size: 0.95rem; width: 22px; flex: none; }
+  .ob-foot {
+    display: flex; align-items: center; gap: 14px;
+    padding: 20px max(var(--gutter), env(safe-area-inset-left, 0px));
+    border-top: 1px solid var(--rule);
+  }
+  .ob-foot .skip { margin-left: auto; font-family: var(--sans); font-size: 0.78rem; color: var(--ink-40); cursor: pointer; }
+  .ob-foot .skip:hover { color: var(--terra); }
+  .pickgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 26px; }
+  .pick {
+    border: 1px solid var(--rule); padding: 14px 16px; cursor: pointer; font-size: 0.9rem;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; transition: border-color 0.18s ease;
+  }
+  .pick:hover { border-color: var(--ink-40); }
+  .pick[data-on="true"] { border-color: var(--terra); color: var(--terra); }
+  .pick .tick { opacity: 0; }
+  .pick[data-on="true"] .tick { opacity: 1; }
+  .opt { border: 1px solid var(--rule); padding: 18px 20px; cursor: pointer; transition: border-color 0.18s ease; margin-top: 12px; }
+  .opt:hover { border-color: var(--ink-40); }
+  .opt[data-on="true"] { border-color: var(--terra); }
+  .opt b { font-weight: 500; }
+  .opt p { margin: 4px 0 0; font-size: 0.84rem; color: var(--ink-60); }
+</style>
+</head>
+<body>
+<div class="ob">
+  <div class="ob-top">
+    <svg class="orbital" width="28" height="28" viewBox="0 0 100 100" aria-hidden="true"><path class="arc" d="M76.54 25.68 A36 36 0 1 1 63.78 16.74" stroke-width="9"/><circle class="dot" cx="50" cy="50" r="12"/></svg>
+    <span class="wordmark">finance os</span>
+    <span class="count" id="count">passo 01 de 06</span>
+  </div>
+  <div class="ob-bar"><i id="bar"></i></div>
+
+  <div class="ob-body">
+    <div class="ob-card">
+
+      <!-- 1 — boas-vindas -->
+      <section class="step" data-step="1" data-active="true">
+        <div class="eyebrow">primeiro acesso</div>
+        <h1>bem-vindo ao finance os.</h1>
+        <p class="lede">Em poucos passos, seu dinheiro passa a responder <em>cinco perguntas o tempo todo.</em> Vamos conectar suas contas e entender sua renda e seus compromissos.</p>
+        <ul class="qlist">
+          <li><span>01</span> quanto tenho disponível hoje?</li>
+          <li><span>02</span> quanto já está comprometido?</li>
+          <li><span>03</span> quanto ainda vou pagar nos próximos meses?</li>
+          <li><span>04</span> quanto posso gastar sem comprometer?</li>
+          <li><span>05</span> quanto vai sobrar no fim do mês?</li>
+        </ul>
+      </section>
+
+      <!-- 2 — conectar contas -->
+      <section class="step" data-step="2">
+        <div class="eyebrow">passo 02 · open finance</div>
+        <h1>conecte suas contas.</h1>
+        <p class="lede">Escolha suas instituições. A conexão é por Open Finance, com consentimento no ambiente do próprio banco — <em>nunca guardamos sua senha.</em></p>
+        <div class="pickgrid" id="banks">
+          <div class="pick" data-bank="Nubank"><span>Nubank</span><span class="tick terra">✓</span></div>
+          <div class="pick" data-bank="Itaú"><span>Itaú</span><span class="tick terra">✓</span></div>
+          <div class="pick" data-bank="Inter"><span>Inter</span><span class="tick terra">✓</span></div>
+          <div class="pick" data-bank="Banco do Brasil"><span>Banco do Brasil</span><span class="tick terra">✓</span></div>
+          <div class="pick" data-bank="Bradesco"><span>Bradesco</span><span class="tick terra">✓</span></div>
+          <div class="pick" data-bank="C6"><span>C6</span><span class="tick terra">✓</span></div>
+        </div>
+      </section>
+
+      <!-- 3 — renda -->
+      <section class="step" data-step="3">
+        <div class="eyebrow">passo 03 · renda</div>
+        <h1>qual é a sua renda?</h1>
+        <p class="lede">Informe sua renda líquida mensal principal. <em>Se ela varia, trabalhamos com média e cenário conservador.</em></p>
+        <div class="form-grid" style="margin-top:26px">
+          <div class="field"><label for="renda">renda líquida mensal (R$)</label><input id="renda" type="text" inputmode="decimal" placeholder="ex.: 8.500,00"></div>
+          <div class="field"><label for="rendaTipo">tipo de renda</label>
+            <select id="rendaTipo"><option value="fixa">fixa (salário, pró-labore)</option><option value="variavel">variável (comissões, autônomo)</option><option value="mista">mista</option></select>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 — compromissos -->
+      <section class="step" data-step="4">
+        <div class="eyebrow">passo 04 · compromissos</div>
+        <h1>você tem dívidas ou parcelas?</h1>
+        <p class="lede">Empréstimos, financiamentos, compras parceladas, consórcios. <em>É o que mais pesa na pergunta sobre quanto ainda falta pagar.</em></p>
+        <div class="opt" data-debts="sim" id="optSim"><b>sim, tenho compromissos a cadastrar</b><p>Depois você adiciona cada um com todos os detalhes (saldo, juros, parcelas).</p></div>
+        <div class="opt" data-debts="nao" id="optNao"><b>não, estou sem dívidas</b><p>Ótimo. Você pode adicionar no futuro, se precisar.</p></div>
+      </section>
+
+      <!-- 5 — perfil / meta -->
+      <section class="step" data-step="5">
+        <div class="eyebrow">passo 05 · perfil</div>
+        <h1>sua meta de folga.</h1>
+        <p class="lede">Até quanto da sua renda pode estar comprometida sem acender o alerta? <em>Escolha o nível com que você se sente seguro.</em></p>
+        <div id="metas">
+          <div class="opt" data-meta="60"><b>conservador — até 60%</b><p>Prioriza reserva e tranquilidade. Alerta cedo.</p></div>
+          <div class="opt" data-meta="70" data-on="true"><b>equilibrado — até 70%</b><p>O padrão recomendado. Folga saudável para imprevistos.</p></div>
+          <div class="opt" data-meta="80"><b>flexível — até 80%</b><p>Aceita mais compromisso fixo. Menos margem de erro.</p></div>
+        </div>
+      </section>
+
+      <!-- 6 — pronto -->
+      <section class="step" data-step="6">
+        <div class="eyebrow">tudo pronto</div>
+        <h1>seu finance os está configurado.</h1>
+        <p class="lede">Com estas informações já montamos sua visão consolidada. Você pode ajustar tudo depois, a qualquer momento.</p>
+        <div class="metrics" style="margin-top:28px" id="summary"></div>
+        <a href="index.html" class="btn terra" style="margin-top:28px;display:inline-block">ir para o dashboard →</a>
+      </section>
+
+    </div>
+  </div>
+
+  <div class="ob-foot">
+    <button class="btn ghost" id="back" hidden>voltar</button>
+    <button class="btn terra" id="next">começar</button>
+    <span class="skip" id="skip">pular configuração</span>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+(function () {
+  "use strict";
+  var TOTAL = 6, cur = 1;
+  var state = { banks: ["Nubank", "Itaú"], renda: "", rendaTipo: "fixa", debts: null, meta: "70" };
+  function brl(v) { return "R$ " + Math.round(v).toLocaleString("pt-BR"); }
+  function num(id) { var v = (document.getElementById(id).value || "").replace(/\./g, "").replace(",", "."); var n = parseFloat(v); return isNaN(n) ? 0 : n; }
+
+  var steps = document.querySelectorAll(".step");
+  var bar = document.getElementById("bar"), count = document.getElementById("count");
+  var back = document.getElementById("back"), next = document.getElementById("next"), skip = document.getElementById("skip");
+
+  // marca bancos iniciais
+  Array.prototype.forEach.call(document.querySelectorAll("#banks .pick"), function (p) {
+    if (state.banks.indexOf(p.getAttribute("data-bank")) >= 0) p.setAttribute("data-on", "true");
+  });
+
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+
+  function show() {
+    Array.prototype.forEach.call(steps, function (s) { s.setAttribute("data-active", s.getAttribute("data-step") == cur ? "true" : "false"); });
+    bar.style.width = Math.round(cur / TOTAL * 100) + "%";
+    count.textContent = "passo " + pad(cur) + " de " + pad(TOTAL);
+    back.hidden = cur === 1;
+    skip.hidden = cur === TOTAL;
+    next.textContent = cur === 1 ? "começar" : (cur === TOTAL - 1 ? "concluir" : (cur === TOTAL ? "ir para o dashboard" : "continuar"));
+    if (cur === TOTAL) { next.hidden = true; } else { next.hidden = false; }
+    if (cur === TOTAL) buildSummary();
+    try { document.querySelector('.step[data-active="true"]').scrollIntoView({ block: "nearest" }); } catch (e) {}
+  }
+
+  function buildSummary() {
+    state.renda = num("renda");
+    var metaEl = document.querySelector("#metas .opt[data-on='true']");
+    state.meta = metaEl ? metaEl.getAttribute("data-meta") : "70";
+    document.getElementById("summary").innerHTML = [
+      ["contas conectadas", state.banks.length ? state.banks.join(", ") : "nenhuma ainda"],
+      ["renda mensal", state.renda ? brl(state.renda) + " · " + rendaLabel() : "a informar"],
+      ["compromissos", state.debts === "sim" ? "a cadastrar" : state.debts === "nao" ? "nenhum" : "—"],
+      ["meta de comprometimento", "até " + state.meta + "%"]
+    ].map(function (m) { return '<div class="metric"><div class="k">' + m[0] + '</div><div class="v sm" style="font-size:1.1rem">' + m[1] + '</div></div>'; }).join("");
+  }
+  function rendaLabel() { var t = document.getElementById("rendaTipo").value; return t === "variavel" ? "variável" : t === "mista" ? "mista" : "fixa"; }
+
+  next.addEventListener("click", function () { if (cur < TOTAL) { cur++; show(); } });
+  back.addEventListener("click", function () { if (cur > 1) { cur--; show(); } });
+  skip.addEventListener("click", function () { location.href = "index.html"; });
+
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest("#banks .pick");
+    if (b) {
+      var on = b.getAttribute("data-on") === "true";
+      b.setAttribute("data-on", on ? "false" : "true");
+      var name = b.getAttribute("data-bank");
+      if (on) state.banks = state.banks.filter(function (x) { return x !== name; });
+      else if (state.banks.indexOf(name) < 0) state.banks.push(name);
+      return;
+    }
+    var o = ev.target.closest(".opt[data-debts]");
+    if (o) { state.debts = o.getAttribute("data-debts");
+      document.getElementById("optSim").setAttribute("data-on", state.debts === "sim" ? "true" : "false");
+      document.getElementById("optNao").setAttribute("data-on", state.debts === "nao" ? "true" : "false");
+      return; }
+    var m = ev.target.closest("#metas .opt");
+    if (m) { Array.prototype.forEach.call(document.querySelectorAll("#metas .opt"), function (x) { x.setAttribute("data-on", x === m ? "true" : "false"); }); }
+  });
+
+  show();
+})();
+</script>
+</body>
+</html>
