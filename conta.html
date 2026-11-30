@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Finance OS — detalhe de conta: extrato, histórico de saldo e dados da instituição.">
+<title>finance os — detalhe da conta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="orbital" width="32" height="32" viewBox="0 0 100 100" aria-hidden="true"><path class="arc" d="M76.54 25.68 A36 36 0 1 1 63.78 16.74" stroke-width="9"/><circle class="dot" cx="50" cy="50" r="12"/></svg>
+      <div><span class="wordmark">finance os</span><span class="sub">by pragma</span></div>
+    </div>
+    <nav class="nav" data-open="false">
+      <a href="index.html">dashboard <span class="step">01</span></a>
+      <a href="conexoes.html" aria-current="page">conexões <span class="step">02</span></a>
+      <a href="receitas.html">receitas <span class="step">03</span></a>
+      <a href="despesas.html">despesas <span class="step">04</span></a>
+      <a href="dividas.html">dívidas <span class="step">05</span></a>
+    </nav>
+    <button class="menu-btn" data-action="toggle-menu">menu</button>
+    <div class="side-foot">
+      <div class="person"><span class="ava">MV</span><div><b>Marcus V.</b><span>conta pessoal</span></div></div>
+      <button class="theme-toggle" data-action="toggle-theme">modo escuro</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="wrap">
+      <a href="conexoes.html" class="backlink">← conexões</a>
+      <header class="page-head" style="padding-top:18px">
+        <div class="eyebrow" id="elTipo">módulo 02 · conta conectada</div>
+        <div class="detail-id">
+          <span class="mark" id="elMark">—</span>
+          <div>
+            <h1 id="elNome" style="font-size:clamp(1.9rem,4vw,2.6rem)">—</h1>
+            <p class="quiet" id="elSub" style="margin:4px 0 0"></p>
+          </div>
+          <span class="spacer" style="flex:1"></span>
+          <span class="status" id="elStatus">sincronizada</span>
+        </div>
+      </header>
+
+      <section class="section">
+        <div class="metrics">
+          <div class="metric"><div class="k">saldo atual</div><div class="v num" id="elSaldo">—</div><div class="foot" id="elSaldoFoot"></div></div>
+          <div class="metric"><div class="k">entradas no mês</div><div class="v sm num" id="elIn">—</div><div class="foot">créditos</div></div>
+          <div class="metric accent"><div class="k">saídas no mês</div><div class="v sm num" id="elOut">—</div><div class="foot">débitos e compras</div></div>
+          <div class="metric"><div class="k">última sincronização</div><div class="v sm num" id="elSync">—</div><div class="foot">open finance</div></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-title"><h2>saldo · 14 dias</h2><span class="note">evolução recente</span></div>
+        <svg id="balChart" viewBox="0 0 640 180" width="100%" height="auto" role="img" aria-label="Evolução do saldo nos últimos 14 dias"></svg>
+      </section>
+
+      <section class="section">
+        <div class="section-title"><h2>extrato</h2><span class="note">transações importadas</span></div>
+        <div class="ledger-box">
+          <table class="ledger">
+            <thead><tr><th>data</th><th>descrição</th><th>categoria</th><th class="r">valor</th></tr></thead>
+            <tbody id="extBody"></tbody>
+          </table>
+        </div>
+        <p class="deadpan" style="margin-top:12px">Transferências entre suas próprias contas aparecem marcadas e não entram em receitas ou despesas.</p>
+      </section>
+
+      <footer class="foot">
+        <div class="mk"><svg class="orbital" width="18" height="18" viewBox="0 0 100 100" aria-hidden="true"><path class="arc" d="M76.54 25.68 A36 36 0 1 1 63.78 16.74" stroke-width="9"/><circle class="dot" cx="50" cy="50" r="12"/></svg><span class="serif" style="font-size:1rem">finance os</span></div>
+        Protótipo navegável · detalhe de conta. Dados fictícios em BRL.
+      </footer>
+    </div>
+  </main>
+</div>
+
+<script src="app.js"></script>
+<script>
+(function () {
+  "use strict";
+  function brl(v) { var s = Math.abs(v).toLocaleString("pt-BR"); return (v < 0 ? "− R$ " : "R$ ") + s; }
+
+  var ACCTS = {
+    nubank: { n: "Nubank", mark: "nu", sub: "conta de pagamento · ag. 0001", saldo: 4230, sync: "há 2 h",
+      ent: 3850, sai: 3120,
+      bal: [3980, 4120, 3750, 5200, 4800, 4210, 3990, 4600, 4300, 3880, 4150, 4420, 4100, 4230],
+      ext: [["28/11", "PIX recebido · freela", "transferência", 1200, "in"], ["27/11", "iFood · Jardins", "restaurantes", -78, "out"], ["26/11", "Transferência p/ Itaú", "entre contas", -2000, "self"], ["25/11", "Uber", "transporte", -29, "out"], ["24/11", "Amazon", "compras", -189, "out"], ["22/11", "Salário", "salário", 0, "note"], ["21/11", "Spotify", "assinaturas", -21.9, "out"], ["20/11", "Drogasil", "saúde", -64, "out"]]
+    },
+    itau: { n: "Itaú", mark: "it", sub: "conta corrente · ag. 1523", saldo: 12840, sync: "há 2 h",
+      ent: 8850, sai: 4980,
+      bal: [11200, 11800, 10400, 13900, 13100, 12600, 11900, 14200, 13500, 12800, 13100, 13400, 12600, 12840],
+      ext: [["26/11", "Transferência do Nubank", "entre contas", 2000, "self"], ["25/11", "Aluguel", "moradia", -2400, "out"], ["20/11", "Financiamento veículo", "dívidas", -1180, "out"], ["15/11", "Supermercado Pão de Açúcar", "supermercado", -342, "out"], ["10/11", "Rendimentos CDB", "rendimentos", 350, "in"], ["05/11", "Salário líquido", "salário", 8500, "in"]]
+    },
+    inter: { n: "Inter", mark: "in", sub: "conta digital · ag. 0001", saldo: 2115, sync: "há 3 dias",
+      ent: 1200, sai: 980,
+      bal: [1890, 2010, 1950, 2300, 2180, 2050, 1990, 2260, 2100, 1980, 2040, 2150, 2080, 2115],
+      ext: [["20/11", "Reforma CDC · parcela", "dívidas", -390, "out"], ["14/11", "Mercado Livre", "compras", -131, "out"], ["08/11", "Aluguel quitinete", "receita extra", 1200, "in"], ["03/11", "Academia", "academia", -129, "out"], ["02/11", "iCloud", "assinaturas", -12.9, "out"]]
+    }
+  };
+
+  var id = new URLSearchParams(location.search).get("id");
+  var a = ACCTS[id] || ACCTS.nubank;
+
+  document.getElementById("elMark").textContent = a.mark;
+  document.getElementById("elNome").textContent = a.n.toLowerCase();
+  document.getElementById("elSub").textContent = a.sub;
+  document.getElementById("elSaldo").textContent = brl(a.saldo);
+  document.getElementById("elSaldoFoot").textContent = "disponível agora";
+  document.getElementById("elIn").textContent = brl(a.ent);
+  document.getElementById("elOut").textContent = brl(a.sai);
+  document.getElementById("elSync").textContent = a.sync;
+  if (a.sync.indexOf("dias") >= 0) { var s = document.getElementById("elStatus"); s.textContent = "reconectar"; s.className = "status alert"; }
+
+  document.getElementById("extBody").innerHTML = a.ext.map(function (t) {
+    var catCell = t[4] === "self" ? '<span class="open-link" style="color:var(--ink-40)">entre contas</span>' : '<span class="quiet">' + t[2] + '</span>';
+    var val = t[4] === "note" ? '<span class="quiet">—</span>' : '<span class="' + (t[3] >= 0 ? "in" : "out") + '">' + brl(t[3]) + '</span>';
+    return '<tr><td class="quiet num">' + t[0] + '</td><td class="in">' + t[1] + '</td><td>' + catCell + '</td><td class="r">' + val + '</td></tr>';
+  }).join("");
+
+  // sparkline saldo 14d
+  var s = a.bal, W = 640, H = 180, padL = 44, padR = 14, padT = 14, padB = 22;
+  var lo = Math.min.apply(null, s), hi = Math.max.apply(null, s);
+  lo = Math.floor(lo / 500) * 500 - 200; hi = Math.ceil(hi / 500) * 500 + 200;
+  function X(i) { return padL + i / (s.length - 1) * (W - padL - padR); }
+  function Y(v) { return padT + (1 - (v - lo) / (hi - lo)) * (H - padT - padB); }
+  function tok(n, f) { return (getComputedStyle(document.documentElement).getPropertyValue(n).trim() || f); }
+  function draw() {
+    var ink = tok("--ink", "#0a0a0a"), faint = tok("--ink-40", "#8a827a"), rule = tok("--rule", "rgba(0,0,0,.14)");
+    var g = "";
+    [lo, (lo + hi) / 2, hi].forEach(function (val) { var yy = Y(val);
+      g += '<line x1="' + padL + '" y1="' + yy + '" x2="' + (W - padR) + '" y2="' + yy + '" stroke="' + rule + '" stroke-width="1"/>';
+      g += '<text x="' + (padL - 8) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="10" fill="' + faint + '" font-family="Inter,sans-serif">' + (val / 1000).toFixed(1).replace(".0", "") + 'k</text>';
+    });
+    var p = ""; for (var i = 0; i < s.length; i++) p += (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(s[i]).toFixed(1) + " ";
+    g += '<path d="' + p + 'L' + X(s.length - 1).toFixed(1) + ' ' + Y(lo) + ' L' + X(0).toFixed(1) + ' ' + Y(lo) + ' Z" fill="' + ink + '" opacity="0.05"/>';
+    g += '<path d="' + p + '" fill="none" stroke="' + ink + '" stroke-width="2"/>';
+    g += '<circle cx="' + X(s.length - 1).toFixed(1) + '" cy="' + Y(s[s.length - 1]).toFixed(1) + '" r="3.2" fill="' + ink + '"/>';
+    document.getElementById("balChart").innerHTML = g;
+  }
+  draw();
+  if (window.matchMedia) { try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw); } catch (e) {} }
+  new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+})();
+</script>
+</body>
+</html>

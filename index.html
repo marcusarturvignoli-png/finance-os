@@ -130,9 +130,9 @@
           <div>
             <div class="section-title"><h2>contas</h2><span class="note">open finance · há 2h</span></div>
             <div class="rows">
-              <div class="row"><span class="mark">nu</span><div class="rt"><b>Nubank</b><span>conta · ag. 0001</span></div><div class="rv"><div class="a num">R$ 4.230</div><div class="b">sincronizada</div></div></div>
-              <div class="row"><span class="mark">it</span><div class="rt"><b>Itaú</b><span>conta corrente</span></div><div class="rv"><div class="a num">R$ 12.840</div><div class="b">sincronizada</div></div></div>
-              <div class="row"><span class="mark">in</span><div class="rt"><b>Inter</b><span>conta digital</span></div><div class="rv"><div class="a num">R$ 2.115</div><div class="b">sincronizada</div></div></div>
+              <a class="row rowlink" href="conta.html?id=nubank" style="color:inherit"><span class="mark">nu</span><div class="rt"><b>Nubank</b><span>conta · ag. 0001</span></div><div class="rv"><div class="a num">R$ 4.230</div><div class="b">detalhe →</div></div></a>
+              <a class="row rowlink" href="conta.html?id=itau" style="color:inherit"><span class="mark">it</span><div class="rt"><b>Itaú</b><span>conta corrente</span></div><div class="rv"><div class="a num">R$ 12.840</div><div class="b">detalhe →</div></div></a>
+              <a class="row rowlink" href="conta.html?id=inter" style="color:inherit"><span class="mark">in</span><div class="rt"><b>Inter</b><span>conta digital</span></div><div class="rv"><div class="a num">R$ 2.115</div><div class="b">detalhe →</div></div></a>
               <div class="row"><div class="rt"><b>total consolidado</b><span>três instituições</span></div><div class="rv"><div class="a num" style="font-size:1.2rem">R$ 19.185</div></div></div>
             </div>
           </div>
@@ -210,7 +210,7 @@
     for (var k = 0; k <= 4; k++) {
       var val = lo + (hi - lo) * k / 4, yy = Y(val);
       g += '<line x1="' + padL + '" y1="' + yy + '" x2="' + (W - padR) + '" y2="' + yy + '" stroke="' + rule + '" stroke-width="1"/>';
-      g += '<text x="' + (padL - 8) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="10" fill="' + faint + '" font-family="Inter,sans-serif">' + Math.round(val / 1000) + 'k</text>';
+      g += '<text x="' + (padL - 8) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="10" fill="' + faint + '" font-family="Inter,sans-serif">' + (val / 1000).toFixed(1).replace(".0", "") + 'k</text>';
     }
     function seg(a, b) { var p = ""; for (var i = a; i <= b; i++) p += (i === a ? "M" : "L") + X(i).toFixed(1) + " " + Y(s[i]).toFixed(1) + " "; return p; }
     g += '<path d="' + seg(0, cut) + 'L' + X(cut).toFixed(1) + ' ' + Y(lo) + ' L' + X(0).toFixed(1) + ' ' + Y(lo) + ' Z" fill="' + ink + '" opacity="0.06"/>';

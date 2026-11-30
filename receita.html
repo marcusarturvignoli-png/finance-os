@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Finance OS — detalhe de receita: histórico de recebimentos, previsto × recebido e cenário conservador.">
+<title>finance os — detalhe da receita</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="orbital" width="32" height="32" viewBox="0 0 100 100" aria-hidden="true"><path class="arc" d="M76.54 25.68 A36 36 0 1 1 63.78 16.74" stroke-width="9"/><circle class="dot" cx="50" cy="50" r="12"/></svg>
+      <div><span class="wordmark">finance os</span><span class="sub">by pragma</span></div>
+    </div>
+    <nav class="nav" data-open="false">
+      <a href="index.html">dashboard <span class="step">01</span></a>
+      <a href="conexoes.html">conexões <span class="step">02</span></a>
+      <a href="receitas.html" aria-current="page">receitas <span class="step">03</span></a>
+      <a href="despesas.html">despesas <span class="step">04</span></a>
+      <a href="dividas.html">dívidas <span class="step">05</span></a>
+    </nav>
+    <button class="menu-btn" data-action="toggle-menu">menu</button>
+    <div class="side-foot">
+      <div class="person"><span class="ava">MV</span><div><b>Marcus V.</b><span>conta pessoal</span></div></div>
+      <button class="theme-toggle" data-action="toggle-theme">modo escuro</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="wrap">
+      <a href="receitas.html" class="backlink">← receitas</a>
+      <header class="page-head" style="padding-top:18px">
+        <div class="eyebrow" id="elTipo">módulo 03 · fonte de receita</div>
+        <div class="detail-id">
+          <span class="mark" id="elMark">—</span>
+          <div>
+            <h1 id="elNome" style="font-size:clamp(1.9rem,4vw,2.6rem)">—</h1>
+            <p class="quiet" id="elSub" style="margin:4px 0 0"></p>
+          </div>
+          <span class="spacer" style="flex:1"></span>
+          <span class="status" id="elStatus">recorrente</span>
+        </div>
+      </header>
+
+      <section class="section">
+        <div class="metrics" id="elMetrics"></div>
+      </section>
+
+      <section class="section" id="varSection" hidden>
+        <div class="cols">
+          <div>
+            <div class="section-title"><h2>recebimentos</h2><span class="note">12 meses</span></div>
+            <svg id="histChart" viewBox="0 0 640 210" width="100%" height="auto" role="img" aria-label="Histórico de recebimentos"></svg>
+            <div style="display:flex;gap:22px;flex-wrap:wrap;margin-top:8px" class="deadpan">
+              <span>▪ recebido</span><span>— média</span><span class="terra">— conservador</span>
+            </div>
+          </div>
+          <div>
+            <div class="section-title"><h2>base de cálculo</h2></div>
+            <p class="quiet" style="max-width:44ch">Para o planejamento do mês, o Finance OS adota o <b>cenário conservador</b> — a média histórica menos a oscilação típica — em vez de contar com os meses de pico.</p>
+            <div class="metrics" style="grid-template-columns:1fr;margin-top:18px" id="elScen"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-title"><h2>histórico de recebimentos</h2><span class="note">previsto × recebido</span></div>
+        <div class="ledger-box">
+          <table class="ledger">
+            <thead><tr><th>mês</th><th class="r">previsto</th><th class="r">recebido</th><th class="r">situação</th></tr></thead>
+            <tbody id="histBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="foot">
+        <div class="mk"><svg class="orbital" width="18" height="18" viewBox="0 0 100 100" aria-hidden="true"><path class="arc" d="M76.54 25.68 A36 36 0 1 1 63.78 16.74" stroke-width="9"/><circle class="dot" cx="50" cy="50" r="12"/></svg><span class="serif" style="font-size:1rem">finance os</span></div>
+        Protótipo navegável · detalhe de receita. Dados fictícios em BRL.
+      </footer>
+    </div>
+  </main>
+</div>
+
+<script src="app.js"></script>
+<script>
+(function () {
+  "use strict";
+  function brl(v) { return "R$ " + Math.round(v).toLocaleString("pt-BR"); }
+  var meses = ["dez", "jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov"];
+
+  var SRC = {
+    salario: { n: "Salário líquido", mark: "sa", tipo: "salário", rec: "recorrente mensal", dia: "todo dia 05", prev: 8500, receb: 8500, variavel: false,
+      hist: meses.map(function (m) { return { m: m, p: 8500, r: 8500 }; }) },
+    rendimentos: { n: "Rendimentos", mark: "re", tipo: "rendimentos", rec: "recorrente mensal", dia: "todo dia 10", prev: 350, receb: 350, variavel: false,
+      hist: [320, 310, 330, 340, 345, 350, 338, 352, 360, 348, 355, 350].map(function (v, i) { return { m: meses[i], p: 340, r: v }; }) },
+    comissoes: { n: "Comissão de vendas", mark: "co", tipo: "comissões", rec: "recorrente variável", dia: "todo dia 28", prev: 1200, receb: 0, variavel: true,
+      serie: [1620, 890, 1340, 2050, 1180, 1420, 980, 1760, 1210, 1980, 1050, 1200] },
+    aluguel: { n: "Aluguel de quitinete", mark: "al", tipo: "receita extra", rec: "recorrente mensal", dia: "todo dia 08", prev: 1200, receb: 1200, variavel: false,
+      hist: meses.map(function (m) { return { m: m, p: 1200, r: 1200 }; }) }
+  };
+
+  var id = new URLSearchParams(location.search).get("id");
+  var r = SRC[id] || SRC.comissoes;
+
+  document.getElementById("elMark").textContent = r.mark;
+  document.getElementById("elNome").textContent = r.n.toLowerCase();
+  document.getElementById("elSub").textContent = r.tipo + " · " + r.dia;
+  document.getElementById("elStatus").textContent = r.variavel ? "variável" : "recorrente";
+  if (r.variavel) document.getElementById("elStatus").className = "status alert";
+
+  var avg, cons, hist;
+  if (r.variavel) {
+    hist = r.serie.map(function (v, i) { return { m: meses[i], p: Math.round(avgOf(r.serie)), r: v }; });
+    avg = Math.round(avgOf(r.serie));
+    cons = 980;
+  } else {
+    hist = r.hist; avg = Math.round(avgOf(hist.map(function (h) { return h.r; })));
+  }
+  function avgOf(a) { return a.reduce(function (x, y) { return x + y; }, 0) / a.length; }
+
+  document.getElementById("elMetrics").innerHTML = [
+    ["previsto no mês", brl(r.prev), false],
+    ["recebido", r.receb ? brl(r.receb) : "a receber", false],
+    ["recorrência", r.rec.replace("recorrente ", ""), false],
+    ["média mensal (12m)", brl(avg), r.variavel]
+  ].map(function (m) {
+    return '<div class="metric' + (m[2] ? " accent" : "") + '"><div class="k">' + m[0] + '</div><div class="v sm num">' + m[1] + '</div></div>';
+  }).join("");
+
+  if (r.variavel) {
+    document.getElementById("varSection").hidden = false;
+    document.getElementById("elScen").innerHTML = [
+      ["otimista (melhor trimestre)", brl(1980), false],
+      ["média histórica", brl(avg), false],
+      ["conservador (planejamento)", brl(cons), true]
+    ].map(function (m) { return '<div class="metric' + (m[2] ? " accent" : "") + '"><div class="k">' + m[0] + '</div><div class="v sm num">' + m[1] + '</div></div>'; }).join("");
+
+    var s = r.serie, W = 640, H = 210, padL = 46, padR = 14, padT = 14, padB = 26;
+    var hi = 2200, lo = 0;
+    var X = function (i) { return padL + (i + 0.5) / s.length * (W - padL - padR); };
+    var Y = function (v) { return padT + (1 - (v - lo) / (hi - lo)) * (H - padT - padB); };
+    var tok = function (n, f) { return (getComputedStyle(document.documentElement).getPropertyValue(n).trim() || f); };
+    var draw = function () {
+      var ink = tok("--ink", "#0a0a0a"), faint = tok("--ink-40", "#8a827a"), rule = tok("--rule", "rgba(0,0,0,.14)"), terra = tok("--terra", "#b5532a");
+      var bw = (W - padL - padR) / s.length * 0.5, g = "";
+      [0, 1100, 2200].forEach(function (val) { var yy = Y(val);
+        g += '<line x1="' + padL + '" y1="' + yy + '" x2="' + (W - padR) + '" y2="' + yy + '" stroke="' + rule + '" stroke-width="1"/>';
+        g += '<text x="' + (padL - 8) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="10" fill="' + faint + '" font-family="Inter,sans-serif">' + (val / 1000).toFixed(1).replace(".0", "") + 'k</text>';
+      });
+      s.forEach(function (v, i) { var h = Y(0) - Y(v); g += '<rect x="' + (X(i) - bw / 2).toFixed(1) + '" y="' + Y(v).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + ink + '" opacity="0.82"/>'; });
+      g += '<line x1="' + padL + '" y1="' + Y(avg) + '" x2="' + (W - padR) + '" y2="' + Y(avg) + '" stroke="' + faint + '" stroke-width="1.4" stroke-dasharray="5 4"/>';
+      g += '<line x1="' + padL + '" y1="' + Y(cons) + '" x2="' + (W - padR) + '" y2="' + Y(cons) + '" stroke="' + terra + '" stroke-width="1.6"/>';
+      s.forEach(function (v, i) { g += '<text x="' + X(i).toFixed(1) + '" y="' + (H - 9) + '" text-anchor="middle" font-size="9" fill="' + faint + '" font-family="Inter,sans-serif">' + meses[i] + '</text>'; });
+      document.getElementById("histChart").innerHTML = g;
+    };
+    draw();
+    if (window.matchMedia) { try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw); } catch (e) {} }
+    new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  }
+
+  document.getElementById("histBody").innerHTML = hist.slice().reverse().map(function (h, idx) {
+    var st = idx === 0 && r.variavel
+      ? '<span class="status alert">previsto</span>'
+      : (h.r >= h.p ? '<span class="status ok">recebido</span>' : '<span class="status">parcial</span>');
+    var recebido = (idx === 0 && r.variavel) ? '<span class="quiet">—</span>' : brl(h.r);
+    return '<tr><td>' + h.m + '/25</td><td class="r quiet">' + brl(h.p) + '</td><td class="r">' + recebido + '</td><td class="r">' + st + '</td></tr>';
+  }).join("");
+})();
+</script>
+</body>
+</html>

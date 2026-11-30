@@ -20,6 +20,17 @@ Responde, o tempo todo, às 5 perguntas-chave:
 | `despesas.html` | 04 · Despesas | Categorização automática, reclassificação que "ensina" a IA, categorias personalizadas, recorrências/assinaturas e aumentos incomuns |
 | `dividas.html` | 05 · Dívidas | Cadastro completo de compromissos (empréstimos, financiamentos, parcelados, cartões, consórcios), saldo devedor, juros, antecipação |
 
+### Telas de detalhe (drill-down)
+
+Abrem ao clicar nos itens das listas, via `?id=`:
+
+| Página | Abre a partir de | Conteúdo |
+|---|---|---|
+| `divida.html` | Dívidas | Cronograma de parcelas (juros, amortização, saldo — sistema price) e simulação de antecipação |
+| `conta.html` | Conexões / Dashboard | Extrato de transações, histórico de saldo e dados da conta |
+| `categoria.html` | Despesas | Lançamentos da categoria, tendência de 12 meses e comparação com a média |
+| `receita.html` | Receitas | Histórico de recebimentos, previsto × recebido e base do cálculo conservador |
+
 > Dados fictícios em BRL, apenas para validar a visão do produto.
 
 ## Identidade (Pragma)

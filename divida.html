@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Finance OS — detalhe de dívida: cronograma de parcelas, juros, amortização e antecipação.">
+<title>finance os — detalhe da dívida</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="orbital" width="32" height="32" viewBox="0 0 100 100" aria-hidden="true"><path class="arc" d="M76.54 25.68 A36 36 0 1 1 63.78 16.74" stroke-width="9"/><circle class="dot" cx="50" cy="50" r="12"/></svg>
+      <div><span class="wordmark">finance os</span><span class="sub">by pragma</span></div>
+    </div>
+    <nav class="nav" data-open="false">
+      <a href="index.html">dashboard <span class="step">01</span></a>
+      <a href="conexoes.html">conexões <span class="step">02</span></a>
+      <a href="receitas.html">receitas <span class="step">03</span></a>
+      <a href="despesas.html">despesas <span class="step">04</span></a>
+      <a href="dividas.html" aria-current="page">dívidas <span class="step">05</span></a>
+    </nav>
+    <button class="menu-btn" data-action="toggle-menu">menu</button>
+    <div class="side-foot">
+      <div class="person"><span class="ava">MV</span><div><b>Marcus V.</b><span>conta pessoal</span></div></div>
+      <button class="theme-toggle" data-action="toggle-theme">modo escuro</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="wrap">
+      <a href="dividas.html" class="backlink">← dívidas</a>
+      <header class="page-head" style="padding-top:18px">
+        <div class="eyebrow" id="elTipo">módulo 05 · compromisso</div>
+        <div class="detail-id">
+          <span class="mark" id="elMark">—</span>
+          <div>
+            <h1 id="elNome" style="font-size:clamp(1.9rem,4vw,2.6rem)">—</h1>
+            <p class="quiet" id="elInst" style="margin:4px 0 0"></p>
+          </div>
+          <span class="spacer" style="flex:1"></span>
+          <span class="status" id="elStatus">ativa</span>
+        </div>
+      </header>
+
+      <section class="section">
+        <div class="metrics" id="elMetrics"></div>
+        <div class="meter" style="margin-top:28px">
+          <div class="meter-track"><span class="meter-fill" id="elProg" style="width:0%"></span></div>
+          <div class="meter-row"><span id="elProgL"></span><span id="elProgR"></span></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="cols">
+          <div>
+            <div class="section-title"><h2>antecipação</h2><span class="note">quitar hoje vs. seguir o plano</span></div>
+            <p class="quiet" id="elAntText" style="max-width:48ch"></p>
+            <div class="metrics" style="grid-template-columns:1fr 1fr;margin-top:18px">
+              <div class="metric"><div class="k">saldo para quitar hoje</div><div class="v sm num" id="elQuitar">—</div></div>
+              <div class="metric accent"><div class="k">juros que você evita</div><div class="v sm num" id="elEconomia">—</div></div>
+            </div>
+          </div>
+          <div>
+            <div class="section-title"><h2>resumo</h2></div>
+            <div class="rows" id="elResumo"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-title"><h2>cronograma de parcelas</h2><span class="note" id="schedNote">próximas parcelas · sistema price</span></div>
+        <div class="ledger-box">
+          <table class="ledger">
+            <thead><tr><th>nº</th><th>vencimento</th><th class="r">juros</th><th class="r">amortização</th><th class="r">parcela</th><th class="r">saldo devedor</th></tr></thead>
+            <tbody id="schedBody"></tbody>
+          </table>
+        </div>
+        <p class="deadpan" id="schedFoot" style="margin-top:12px"></p>
+      </section>
+
+      <footer class="foot">
+        <div class="mk"><svg class="orbital" width="18" height="18" viewBox="0 0 100 100" aria-hidden="true"><path class="arc" d="M76.54 25.68 A36 36 0 1 1 63.78 16.74" stroke-width="9"/><circle class="dot" cx="50" cy="50" r="12"/></svg><span class="serif" style="font-size:1rem">finance os</span></div>
+        Protótipo navegável · detalhe de compromisso. Dados fictícios em BRL.
+      </footer>
+    </div>
+  </main>
+</div>
+
+<script src="app.js"></script>
+<script>
+(function () {
+  "use strict";
+  function brl(v) { return "R$ " + Math.round(v).toLocaleString("pt-BR"); }
+
+  var DEBTS = {
+    financiamento: { n: "Financiamento de veículo", tipo: "financiamento", inst: "Banco Itaú", mark: "it", contratado: 52000, original: 48000, iM: 0.0142, jm: "1,42%", ja: "18,4%", total: 60, pagas: 28, parcela: 1180, dia: 10, saldo: 34200, antecipa: true, sit: "ativa" },
+    emprestimo: { n: "Empréstimo pessoal", tipo: "empréstimo", inst: "Nubank", mark: "nu", contratado: 15000, original: 15000, iM: 0.0219, jm: "2,19%", ja: "29,7%", total: 24, pagas: 14, parcela: 680, dia: 15, saldo: 8100, antecipa: true, sit: "ativa" },
+    consorcio: { n: "Consórcio imóvel", tipo: "consórcio", inst: "Porto", mark: "po", contratado: 120000, original: 120000, iM: 0, jm: "—", ja: "taxa adm 16%", total: 180, pagas: 54, parcela: 840, dia: 8, saldo: 105840, antecipa: false, sit: "ativa", semJuros: true, nota: "Carta não contemplada. Sem juros, com taxa de administração diluída." },
+    reforma: { n: "Reforma (CDC)", tipo: "empréstimo", inst: "Inter", mark: "in", contratado: 7000, original: 7000, iM: 0.0189, jm: "1,89%", ja: "25,2%", total: 18, pagas: 9, parcela: 390, dia: 20, saldo: 3510, antecipa: true, sit: "ativa" },
+    notebook: { n: "Notebook parcelado", tipo: "parcelado", inst: "Cartão Itaú", mark: "it", contratado: 4200, original: 4200, iM: 0, jm: "0%", ja: "0%", total: 10, pagas: 6, parcela: 420, dia: 5, saldo: 1680, antecipa: true, semJuros: true, sit: "ativa" }
+  };
+
+  var id = new URLSearchParams(location.search).get("id");
+  var d = DEBTS[id] || DEBTS.financiamento;
+  var restantes = d.total - d.pagas;
+  var prog = Math.round(d.pagas / d.total * 100);
+
+  document.getElementById("elTipo").textContent = "módulo 05 · " + d.tipo;
+  document.getElementById("elMark").textContent = d.mark;
+  document.getElementById("elNome").textContent = d.n.toLowerCase();
+  document.getElementById("elInst").textContent = d.inst + " · " + d.pagas + " de " + d.total + " parcelas pagas";
+  var stEl = document.getElementById("elStatus");
+  stEl.textContent = d.sit;
+  if (d.antecipa && !d.semJuros) stEl.className = "status alert";
+
+  document.getElementById("elMetrics").innerHTML = [
+    ["saldo devedor", brl(d.saldo), true],
+    ["valor da parcela", brl(d.parcela)],
+    ["parcelas restantes", String(restantes)],
+    ["juros mensal", d.jm],
+    ["juros anual", d.ja],
+    ["valor contratado", brl(d.contratado)],
+    ["valor original", brl(d.original)],
+    ["vencimento", "todo dia " + d.dia]
+  ].map(function (m) {
+    return '<div class="metric' + (m[2] ? " accent" : "") + '"><div class="k">' + m[0] + '</div><div class="v sm num">' + m[1] + '</div></div>';
+  }).join("");
+
+  document.getElementById("elProg").style.width = prog + "%";
+  document.getElementById("elProgL").textContent = prog + "% quitado";
+  document.getElementById("elProgR").textContent = restantes + " parcelas restantes";
+
+  // cronograma (price) — gera as parcelas restantes
+  var meses = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+  var mês = 11, ano = 2025; // começa dez/2025
+  function next() { mês++; if (mês > 11) { mês = 0; ano++; } return meses[mês] + "/" + String(ano).slice(2); }
+  var saldo = d.saldo, rows = "", totalJuros = 0, n = d.pagas;
+  for (var k = 0; k < restantes; k++) {
+    n++;
+    var juros = d.semJuros ? 0 : saldo * d.iM;
+    var amort = d.parcela - juros;
+    if (amort > saldo) amort = saldo;
+    saldo = Math.max(0, saldo - amort);
+    totalJuros += juros;
+    rows += '<tr><td class="num">' + n + '/' + d.total + '</td><td>' + next() + '</td>' +
+      '<td class="r out">' + (d.semJuros ? "—" : brl(juros)) + '</td>' +
+      '<td class="r in">' + brl(amort) + '</td>' +
+      '<td class="r num">' + brl(d.parcela) + '</td>' +
+      '<td class="r num">' + brl(saldo) + '</td></tr>';
+  }
+  document.getElementById("schedBody").innerHTML = rows;
+  document.getElementById("schedNote").textContent = d.semJuros ? restantes + " parcelas restantes · sem juros" : restantes + " parcelas restantes · sistema price";
+  document.getElementById("schedFoot").textContent = d.semJuros
+    ? "Sem juros: a parcela é integralmente amortização."
+    : "Total de juros ainda a pagar seguindo o plano: " + brl(totalJuros) + ".";
+
+  // antecipação
+  document.getElementById("elQuitar").textContent = brl(d.saldo);
+  document.getElementById("elEconomia").textContent = d.semJuros ? "R$ 0" : brl(totalJuros);
+  document.getElementById("elAntText").textContent = d.semJuros
+    ? "Esta dívida não tem juros — antecipar não gera economia. Faz mais sentido manter o dinheiro rendendo e seguir o plano."
+    : "Quitar hoje encerra o saldo devedor e evita todos os juros das parcelas que faltam. Compare com o rendimento que esse valor teria aplicado.";
+
+  document.getElementById("elResumo").innerHTML = [
+    ["instituição", d.inst],
+    ["tipo", d.tipo],
+    ["antecipação", d.antecipa ? "disponível" : "indisponível"],
+    ["progresso", prog + "% quitado"]
+  ].map(function (r) {
+    return '<div class="row"><div class="rt"><b>' + r[0] + '</b></div><div class="rv"><div class="a" style="font-size:0.95rem">' + r[1] + '</div></div></div>';
+  }).join("") + (d.nota ? '<p class="deadpan" style="margin-top:12px">' + d.nota + '</p>' : "");
+})();
+</script>
+</body>
+</html>

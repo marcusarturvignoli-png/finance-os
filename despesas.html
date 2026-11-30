@@ -130,10 +130,14 @@
     { n: "assinaturas", k: "fixa", d: 21, v: 189, hot: true },
     { n: "outros", k: "variável", d: 2, v: 571 }
   ];
+  var CAT_DETAIL = { restaurantes: 1, supermercado: 1, moradia: 1, assinaturas: 1, transporte: 1 };
   document.getElementById("catBody").innerHTML = cats.map(function (c) {
     var sign = c.d > 0 ? "+" : "";
     var dv = c.d === 0 ? '<span class="quiet">estável</span>' : '<span class="' + (c.hot ? "terra" : "quiet") + ' num">' + sign + c.d + "%</span>";
-    return '<tr><td class="name">' + c.n + '</td><td class="quiet">' + c.k + '</td><td class="r">' + dv + '</td><td class="r amt num">' + brl(c.v) + '</td></tr>';
+    var nameCell = CAT_DETAIL[c.n]
+      ? '<a class="name" href="categoria.html?id=' + c.n + '" style="border-bottom:1px solid var(--rule)">' + c.n + '</a>'
+      : '<span class="name">' + c.n + '</span>';
+    return '<tr><td>' + nameCell + '</td><td class="quiet">' + c.k + '</td><td class="r">' + dv + '</td><td class="r amt num">' + brl(c.v) + '</td></tr>';
   }).join("");
 
   var tx = [

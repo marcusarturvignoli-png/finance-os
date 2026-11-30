@@ -131,11 +131,13 @@
     { f: "Aluguel de quitinete", t: "receita extra", r: "recorrente mensal", d: "08/11", s: "recebido", v: 0, hidden: true }
   ].filter(function (x) { return !x.hidden; });
 
+  var INC_ID = { "Salário líquido": "salario", "Rendimentos (Tesouro + CDB)": "rendimentos", "Comissão de vendas": "comissoes" };
   document.getElementById("incomeBody").innerHTML = income.map(function (i) {
     var st = i.s === "recebido"
       ? '<span class="status ok">recebido</span>'
       : '<span class="status alert">previsto</span>';
-    return '<tr><td class="name">' + i.f + '</td><td class="quiet">' + i.t + '</td><td class="quiet">' + i.r + '</td>' +
+    var fonte = INC_ID[i.f] ? '<a class="name" href="receita.html?id=' + INC_ID[i.f] + '" style="border-bottom:1px solid var(--rule)">' + i.f + '</a>' : '<span class="name">' + i.f + '</span>';
+    return '<tr><td>' + fonte + '</td><td class="quiet">' + i.t + '</td><td class="quiet">' + i.r + '</td>' +
       '<td class="num quiet">' + i.d + '</td><td>' + st + '</td><td class="r amt num">' + brl(i.v) + '</td></tr>';
   }).join("");
 
