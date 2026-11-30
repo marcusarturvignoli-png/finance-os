@@ -1,6 +1,8 @@
-# Finance OS — Dashboard (protótipo)
+# Finance OS — protótipo
 
-Protótipo navegável do **Finance OS**, um gestor financeiro pessoal para o mercado brasileiro (BRL). Esta versão cobre o **Módulo 1 — Dashboard**, respondendo às 5 perguntas-chave do produto:
+Protótipo navegável do **Finance OS**, um gestor financeiro pessoal para o mercado brasileiro (BRL), com a identidade visual da **Pragma** (creme, preto profundo e terracota; serifa contemporânea em caixa baixa, Inter para dados, muito respiro, sem sombras ou gradientes).
+
+Responde, o tempo todo, às 5 perguntas-chave:
 
 1. Quanto tenho disponível hoje?
 2. Quanto já está comprometido?
@@ -8,25 +10,28 @@ Protótipo navegável do **Finance OS**, um gestor financeiro pessoal para o mer
 4. Quanto posso gastar sem comprometer minhas obrigações?
 5. Quanto vai sobrar no final do mês?
 
-## O que tem aqui
+## Módulos (páginas)
 
-- Indicador de **saúde financeira** (Saudável / Atenção / Risco) com % da renda comprometida
-- **Saldo disponível** e projeção de fim de mês
-- As **5 perguntas** respondidas em destaque
-- **Projeção de saldo** do mês (gráfico SVG: realizado × projetado + vencimentos)
-- **Contas conectadas** (simulação de Open Finance)
-- **Despesas por categoria**, **dívidas/parcelas** expansíveis e **faturas de cartão**
-- Card de insights de IA (assinatura esquecida, aumento incomum, antecipação)
+| Página | Módulo | Conteúdo |
+|---|---|---|
+| `index.html` | 01 · Dashboard | Saúde financeira, 5 perguntas, projeção de saldo, contas (Open Finance), despesas e insights |
+| `receitas.html` | 03 · Receitas | Fontes (salário, pró-labore, lucros, rendimentos, comissões, extras), previsto × recebido, renda variável com média histórica e cenário conservador |
+| `despesas.html` | 04 · Despesas | Categorização automática, reclassificação que "ensina" a IA, categorias personalizadas, recorrências/assinaturas e aumentos incomuns |
+| `dividas.html` | 05 · Dívidas | Cadastro completo de compromissos (empréstimos, financiamentos, parcelados, cartões, consórcios), saldo devedor, juros, antecipação |
 
 > Dados fictícios em BRL, apenas para validar a visão do produto.
 
+## Identidade (Pragma)
+
+- **Cores:** preto profundo `#0A0A0A`, creme `#F4F1EA`, terracota `#B5532A` (só acento). Terracota sinaliza atenção/risco; neutros sinalizam saudável — para manter a paleta de 3 cores.
+- **Tipografia:** Playfair Display (serifa, caixa baixa) nos títulos; Inter nos dados.
+- **Marca:** símbolo orbital (ponto + arco com abertura), tema claro (creme) e escuro (preto) com alternância.
+
 ## Stack
 
-Site estático de arquivo único (`index.html`) — HTML, CSS e JavaScript puro, sem dependências de build. Fontes via Google Fonts. Tema claro/escuro automático.
+Site estático multipágina — HTML, CSS (`styles.css`) e JavaScript puro (`app.js` + script por página), sem build. Fontes via Google Fonts.
 
 ## Rodar localmente
-
-Abra o `index.html` no navegador, ou sirva a pasta:
 
 ```bash
 python3 -m http.server 8000
@@ -35,4 +40,4 @@ python3 -m http.server 8000
 
 ## Deploy
 
-Publicado na Vercel como site estático (sem configuração de build necessária).
+Publicado na Vercel a partir deste repositório. Cada `git push` na `main` gera um novo deploy automaticamente.

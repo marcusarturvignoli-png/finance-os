@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Finance OS — despesas categorizadas automaticamente, recorrências e aumentos incomuns.">
+<title>finance os — despesas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="orbital" width="32" height="32" viewBox="0 0 100 100" aria-hidden="true"><path class="arc" d="M76.54 25.68 A36 36 0 1 1 63.78 16.74" stroke-width="9"/><circle class="dot" cx="50" cy="50" r="12"/></svg>
+      <div><span class="wordmark">finance os</span><span class="sub">by pragma</span></div>
+    </div>
+    <nav class="nav" data-open="false">
+      <a href="index.html">dashboard <span class="step">01</span></a>
+      <a href="receitas.html">receitas <span class="step">03</span></a>
+      <a href="despesas.html" aria-current="page">despesas <span class="step">04</span></a>
+      <a href="dividas.html">dívidas <span class="step">05</span></a>
+    </nav>
+    <button class="menu-btn" data-action="toggle-menu">menu</button>
+    <div class="side-foot">
+      <div class="person"><span class="ava">MV</span><div><b>Marcus V.</b><span>conta pessoal</span></div></div>
+      <button class="theme-toggle" data-action="toggle-theme">modo escuro</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="wrap">
+      <header class="page-head">
+        <div class="eyebrow">módulo 04 · saídas</div>
+        <h1>despesas.</h1>
+        <p class="lede">Cada movimentação é categorizada automaticamente e <em>a classificação aprende com as suas correções.</em> O sistema vigia assinaturas esquecidas, cobranças recorrentes e aumentos fora do padrão.</p>
+      </header>
+
+      <section class="section">
+        <div class="metrics">
+          <div class="metric"><div class="k">total no mês</div><div class="v num">R$ 6.420</div><div class="foot">realizado até hoje</div></div>
+          <div class="metric accent"><div class="k">vs. média (3m)</div><div class="v num">+9%</div><div class="foot">puxado por restaurantes</div></div>
+          <div class="metric"><div class="k">fixas</div><div class="v num">R$ 3.178</div><div class="foot">moradia, assinaturas, saúde</div></div>
+          <div class="metric"><div class="k">variáveis</div><div class="v num">R$ 3.242</div><div class="foot">onde há margem de ajuste</div></div>
+        </div>
+      </section>
+
+      <!-- categorias -->
+      <section class="section">
+        <div class="section-title"><h2>por categoria</h2><span class="note">realizado · variação vs. média 3m</span></div>
+        <div class="table-scroll">
+          <table class="table">
+            <thead><tr><th>categoria</th><th>classificação</th><th class="r">variação</th><th class="r">valor</th></tr></thead>
+            <tbody id="catBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- transações + reclassificar -->
+      <section class="section">
+        <div class="cols">
+          <div>
+            <div class="section-title"><h2>movimentações recentes</h2><span class="note">categorizadas pela IA</span></div>
+            <div class="table-scroll">
+              <table class="table">
+                <thead><tr><th>descrição</th><th>categoria</th><th class="r">valor</th></tr></thead>
+                <tbody id="txBody"></tbody>
+              </table>
+            </div>
+            <p class="deadpan" id="txMsg" style="margin-top:14px">Clique numa categoria para reclassificar — a IA incorpora a correção nas próximas vezes.</p>
+          </div>
+          <div>
+            <div class="section-title"><h2>categorias</h2><span class="note">16 padrão + personalizadas</span></div>
+            <div class="chips" id="catChips"></div>
+            <div class="field" style="margin-top:20px;max-width:260px">
+              <label for="newcat">nova categoria</label>
+              <input id="newcat" type="text" placeholder="ex.: hobby, doações">
+            </div>
+            <button class="btn ghost" data-action="addcat" style="margin-top:14px">+ adicionar categoria</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- recorrências / assinaturas -->
+      <section class="section">
+        <div class="section-title"><h2>recorrências e assinaturas</h2><span class="note">cobranças que se repetem</span></div>
+        <div class="rows" id="subRows"></div>
+      </section>
+
+      <!-- vigilância IA -->
+      <section class="section">
+        <div class="section-title"><h2>o que percebemos</h2><span class="note">riscos e desvios</span></div>
+        <div class="cols even">
+          <div>
+            <div class="note-card"><span class="lab">esquecida</span><p>Assinatura de <b>streaming (R$ 55,90)</b> sem uso registrado há 3 meses. Cancelar devolve <b>R$ 671/ano</b>.</p></div>
+            <div class="note-card"><span class="lab">aumento</span><p><b>Restaurantes</b> em R$ 620 — 38% acima da média. Oito pedidos de delivery no mês.</p></div>
+          </div>
+          <div>
+            <div class="note-card"><span class="lab">nova</span><p>Cobrança recorrente nova detectada: <b>academia R$ 129</b>, primeira ocorrência neste mês.</p></div>
+            <div class="note-card"><span class="lab">duplicada</span><p>Possível cobrança <b>duplicada</b> de R$ 39,90 (app de música) em 12/11 e 13/11. Revisar.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="foot">
+        <div class="mk"><svg class="orbital" width="18" height="18" viewBox="0 0 100 100" aria-hidden="true"><path class="arc" d="M76.54 25.68 A36 36 0 1 1 63.78 16.74" stroke-width="9"/><circle class="dot" cx="50" cy="50" r="12"/></svg><span class="serif" style="font-size:1rem">finance os</span></div>
+        Protótipo navegável · módulo 04 de 05. Dados fictícios em BRL.
+      </footer>
+    </div>
+  </main>
+</div>
+
+<script src="app.js"></script>
+<script>
+(function () {
+  "use strict";
+  function brl(v) { return "R$ " + Math.round(v).toLocaleString("pt-BR"); }
+
+  var cats = [
+    { n: "moradia", k: "fixa", d: 0, v: 2400 },
+    { n: "supermercado", k: "variável", d: -4, v: 980 },
+    { n: "restaurantes", k: "variável", d: 38, v: 620, hot: true },
+    { n: "transporte", k: "variável", d: 6, v: 540 },
+    { n: "lazer", k: "variável", d: 12, v: 430 },
+    { n: "compras", k: "variável", d: -8, v: 380 },
+    { n: "saúde", k: "fixa", d: 0, v: 310 },
+    { n: "assinaturas", k: "fixa", d: 21, v: 189, hot: true },
+    { n: "outros", k: "variável", d: 2, v: 571 }
+  ];
+  document.getElementById("catBody").innerHTML = cats.map(function (c) {
+    var sign = c.d > 0 ? "+" : "";
+    var dv = c.d === 0 ? '<span class="quiet">estável</span>' : '<span class="' + (c.hot ? "terra" : "quiet") + ' num">' + sign + c.d + "%</span>";
+    return '<tr><td class="name">' + c.n + '</td><td class="quiet">' + c.k + '</td><td class="r">' + dv + '</td><td class="r amt num">' + brl(c.v) + '</td></tr>';
+  }).join("");
+
+  var tx = [
+    { d: "iFood · Jardins", c: "restaurantes", v: 78 },
+    { d: "Posto Shell", c: "combustível", v: 210 },
+    { d: "Pão de Açúcar", c: "supermercado", v: 342 },
+    { d: "Netflix", c: "assinaturas", v: 55.9 },
+    { d: "Drogasil", c: "saúde", v: 64 },
+    { d: "Uber", c: "transporte", v: 29 }
+  ];
+  var ALL = ["moradia", "alimentação", "supermercado", "restaurantes", "transporte", "combustível", "saúde", "academia", "assinaturas", "lazer", "viagens", "compras", "educação", "pets", "impostos", "outros"];
+  function renderTx() {
+    document.getElementById("txBody").innerHTML = tx.map(function (t, i) {
+      return '<tr><td class="name">' + t.d + '</td><td><button class="chip" data-tx="' + i + '" style="cursor:pointer">' + t.c + '</button></td><td class="r amt num">' + brl(t.v) + '</td></tr>';
+    }).join("");
+  }
+  renderTx();
+
+  document.getElementById("catChips").innerHTML = ALL.map(function (c) {
+    return '<span class="chip" data-on="' + (["restaurantes", "assinaturas"].indexOf(c) >= 0 ? "true" : "false") + '">' + c + '</span>';
+  }).join("");
+
+  var subs = [
+    { n: "Aluguel", p: "todo dia 05", v: 2400, tag: "essencial" },
+    { n: "Netflix", p: "todo dia 12", v: 55.9, tag: "sem uso há 3m" },
+    { n: "Spotify", p: "todo dia 13", v: 21.9, tag: "ativo" },
+    { n: "Academia", p: "todo dia 10", v: 129, tag: "nova" },
+    { n: "iCloud", p: "todo dia 02", v: 12.9, tag: "ativo" }
+  ];
+  document.getElementById("subRows").innerHTML = subs.map(function (s) {
+    var alert = (s.tag === "sem uso há 3m" || s.tag === "nova");
+    return '<div class="row"><span class="mark">' + s.n.slice(0, 2).toLowerCase() + '</span>' +
+      '<div class="rt"><b>' + s.n + '</b><span>' + s.p + '</span></div>' +
+      '<div class="rv"><div class="a num">' + brl(s.v) + '</div><div class="b ' + (alert ? "terra" : "") + '">' + s.tag + '</div></div></div>';
+  }).join("");
+
+  // interações
+  document.addEventListener("click", function (ev) {
+    var chip = ev.target.closest("[data-tx]");
+    if (chip) {
+      var i = +chip.getAttribute("data-tx");
+      var cur = ALL.indexOf(tx[i].c);
+      tx[i].c = ALL[(cur + 1) % ALL.length];
+      renderTx();
+      document.getElementById("txMsg").textContent = 'Reclassificado para "' + tx[i].c + '". A IA passa a sugerir essa categoria para lançamentos parecidos.';
+    }
+    if (ev.target.closest("[data-action='addcat']")) {
+      var val = document.getElementById("newcat").value.trim().toLowerCase();
+      if (val) {
+        document.getElementById("catChips").insertAdjacentHTML("beforeend", '<span class="chip" data-on="true">' + val + '</span>');
+        document.getElementById("newcat").value = "";
+      }
+    }
+  });
+})();
+</script>
+</body>
+</html>
