@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Finance OS — cadastrar nova dívida: compromissos, parcelas e empréstimos.">
+<title>finance os — nova dívida</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="orbital" width="32" height="32" viewBox="0 0 100 100" aria-hidden="true"><path class="arc" d="M76.54 25.68 A36 36 0 1 1 63.78 16.74" stroke-width="9"/><circle class="dot" cx="50" cy="50" r="12"/></svg>
+      <div><span class="wordmark">finance os</span><span class="sub">by pragma</span></div>
+    </div>
+    <nav class="nav" data-open="false">
+      <a href="index.html">dashboard <span class="step">01</span></a>
+      <a href="conexoes.html">conexões <span class="step">02</span></a>
+      <a href="receitas.html">receitas <span class="step">03</span></a>
+      <a href="despesas.html">despesas <span class="step">04</span></a>
+      <a href="dividas.html" aria-current="page">dívidas <span class="step">05</span></a>
+    </nav>
+    <button class="menu-btn" data-action="toggle-menu">menu</button>
+    <div class="side-foot">
+      <div class="person"><span class="ava">MV</span><div><b>Marcus V.</b><span>conta pessoal</span></div></div>
+      <button class="theme-toggle" data-action="toggle-theme">modo escuro</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="wrap">
+      <a href="dividas.html" class="backlink">← dívidas</a>
+      <header class="page-head" style="padding-top:18px">
+        <div class="eyebrow">módulo 05 · cadastro</div>
+        <h1>nova dívida.</h1>
+        <p class="lede">Registre um compromisso financeiro com o máximo de detalhe — <em>o que não é medido não entra na projeção.</em></p>
+      </header>
+
+      <section class="section">
+        <div class="cols">
+          <form id="form" onsubmit="return false" novalidate>
+            <div class="section-title"><h2>dados do compromisso</h2></div>
+            <div class="form-grid">
+              <div class="field" style="grid-column:1/-1"><label for="f-nome">nome da dívida</label><input id="f-nome" type="text" placeholder="ex.: Financiamento do carro"></div>
+              <div class="field"><label for="f-inst">instituição</label><input id="f-inst" type="text" placeholder="ex.: Banco Itaú"></div>
+              <div class="field"><label for="f-tipo">tipo</label>
+                <select id="f-tipo">
+                  <option value="empréstimo">empréstimo pessoal</option>
+                  <option value="financiamento">financiamento</option>
+                  <option value="parcelado">compra parcelada</option>
+                  <option value="cartão">cartão de crédito</option>
+                  <option value="consórcio">consórcio</option>
+                  <option value="renegociação">acordo / renegociação</option>
+                </select>
+              </div>
+              <div class="field"><label for="f-contratado">valor total contratado (R$)</label><input id="f-contratado" type="text" inputmode="decimal" placeholder="0,00"></div>
+              <div class="field"><label for="f-original">valor original (R$)</label><input id="f-original" type="text" inputmode="decimal" placeholder="0,00"></div>
+              <div class="field"><label for="f-jm">juros mensal (%)</label><input id="f-jm" type="text" inputmode="decimal" placeholder="ex.: 1,42"></div>
+              <div class="field"><label for="f-ja">juros anual (%)</label><input id="f-ja" type="text" inputmode="decimal" placeholder="ex.: 18,4"><span class="hint" id="jaHint">deixe em branco para estimar pelo mensal</span></div>
+              <div class="field"><label for="f-total">qtd. total de parcelas</label><input id="f-total" type="text" inputmode="numeric" placeholder="ex.: 60"></div>
+              <div class="field"><label for="f-pagas">parcelas já pagas</label><input id="f-pagas" type="text" inputmode="numeric" placeholder="ex.: 28"></div>
+              <div class="field"><label for="f-parcela">valor da parcela (R$)</label><input id="f-parcela" type="text" inputmode="decimal" placeholder="0,00"></div>
+              <div class="field"><label for="f-venc">dia de vencimento</label><input id="f-venc" type="text" inputmode="numeric" placeholder="ex.: 10"></div>
+              <div class="field"><label for="f-saldo">saldo devedor atual (R$)</label><input id="f-saldo" type="text" inputmode="decimal" placeholder="0,00"></div>
+              <div class="field"><label for="f-sit">situação</label>
+                <select id="f-sit"><option value="ativa">ativa</option><option value="quitada">quitada</option><option value="atrasada">atrasada</option></select>
+              </div>
+            </div>
+
+            <div style="margin-top:24px">
+              <div class="eyebrow" style="margin-bottom:10px">permite antecipação?</div>
+              <div class="chips">
+                <span class="chip" data-toggle="antecipa" data-val="sim" data-on="true">sim</span>
+                <span class="chip" data-toggle="antecipa" data-val="nao" data-on="false">não</span>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:12px;align-items:center;margin-top:30px">
+              <button class="btn terra" data-action="salvar">salvar dívida</button>
+              <a href="dividas.html" class="btn ghost">cancelar</a>
+              <span class="deadpan" id="msg"></span>
+            </div>
+          </form>
+
+          <aside>
+            <div class="section-title"><h2>prévia</h2><span class="note">como vai aparecer</span></div>
+            <div style="border:1px solid var(--rule);padding:20px 22px">
+              <div style="display:flex;align-items:center;gap:12px">
+                <span class="mark" id="pvMark" style="width:40px;height:40px;border-radius:50%;border:1px solid var(--rule);display:grid;place-items:center;font-family:var(--serif);color:var(--ink-60)">—</span>
+                <div style="min-width:0"><b class="name" id="pvNome">nova dívida</b><div class="meta" id="pvInst">instituição · tipo</div></div>
+                <span class="spacer" style="flex:1"></span>
+                <span class="status" id="pvSit">ativa</span>
+              </div>
+              <div class="meter" style="margin-top:16px"><div class="meter-track"><span class="meter-fill" id="pvProg" style="width:0%"></span></div>
+                <div class="meter-row"><span id="pvProgL">0% quitado</span><span id="pvProgR">—</span></div></div>
+            </div>
+            <div class="metrics" style="grid-template-columns:1fr 1fr;margin-top:18px">
+              <div class="metric accent"><div class="k">saldo devedor</div><div class="v sm num" id="pvSaldo">R$ 0</div></div>
+              <div class="metric"><div class="k">valor da parcela</div><div class="v sm num" id="pvParcela">R$ 0</div></div>
+              <div class="metric"><div class="k">parcelas restantes</div><div class="v sm num" id="pvRest">0</div></div>
+              <div class="metric"><div class="k">juros mensal</div><div class="v sm num" id="pvJm">—</div></div>
+            </div>
+            <p class="deadpan" style="margin-top:14px">Protótipo: ao salvar, a dívida entraria na lista e no comprometimento do mês. Nada é persistido ainda.</p>
+          </aside>
+        </div>
+      </section>
+
+      <footer class="foot">
+        <div class="mk"><svg class="orbital" width="18" height="18" viewBox="0 0 100 100" aria-hidden="true"><path class="arc" d="M76.54 25.68 A36 36 0 1 1 63.78 16.74" stroke-width="9"/><circle class="dot" cx="50" cy="50" r="12"/></svg><span class="serif" style="font-size:1rem">finance os</span></div>
+        Protótipo navegável · cadastro de dívida. Dados fictícios em BRL.
+      </footer>
+    </div>
+  </main>
+</div>
+
+<script src="app.js"></script>
+<script>
+(function () {
+  "use strict";
+  function num(id) { var v = (document.getElementById(id).value || "").replace(/\./g, "").replace(",", "."); var n = parseFloat(v); return isNaN(n) ? 0 : n; }
+  function val(id) { return (document.getElementById(id).value || "").trim(); }
+  function brl(v) { return "R$ " + Math.round(v).toLocaleString("pt-BR"); }
+  var antecipa = true;
+
+  function update() {
+    var nome = val("f-nome") || "nova dívida";
+    var inst = val("f-inst"); var tipo = val("f-tipo");
+    var total = Math.round(num("f-total")); var pagas = Math.round(num("f-pagas"));
+    var rest = Math.max(0, total - pagas);
+    var prog = total > 0 ? Math.round(pagas / total * 100) : 0;
+    var jm = val("f-jm");
+
+    document.getElementById("pvNome").textContent = nome.toLowerCase();
+    document.getElementById("pvMark").textContent = (inst || nome).slice(0, 2).toLowerCase() || "—";
+    document.getElementById("pvInst").textContent = (inst || "instituição") + " · " + tipo + (total ? " · " + pagas + "/" + total + " parcelas" : "");
+    var sit = val("f-sit");
+    var sitEl = document.getElementById("pvSit"); sitEl.textContent = sit;
+    sitEl.className = "status" + (sit === "atrasada" ? " alert" : "");
+    document.getElementById("pvProg").style.width = prog + "%";
+    document.getElementById("pvProgL").textContent = prog + "% quitado";
+    document.getElementById("pvProgR").textContent = rest + " restantes";
+    document.getElementById("pvSaldo").textContent = brl(num("f-saldo"));
+    document.getElementById("pvParcela").textContent = brl(num("f-parcela"));
+    document.getElementById("pvRest").textContent = String(rest);
+    document.getElementById("pvJm").textContent = jm ? jm + "%" : "—";
+
+    // estima juros anual pelo mensal
+    var jmN = num("f-jm");
+    if (jmN > 0 && !val("f-ja")) {
+      var ja = (Math.pow(1 + jmN / 100, 12) - 1) * 100;
+      document.getElementById("jaHint").textContent = "estimado: ~" + ja.toFixed(1).replace(".", ",") + "% a.a.";
+    } else {
+      document.getElementById("jaHint").textContent = "deixe em branco para estimar pelo mensal";
+    }
+  }
+
+  document.getElementById("form").addEventListener("input", update);
+  document.getElementById("form").addEventListener("change", update);
+
+  document.addEventListener("click", function (ev) {
+    var tg = ev.target.closest("[data-toggle='antecipa']");
+    if (tg) {
+      antecipa = tg.getAttribute("data-val") === "sim";
+      Array.prototype.forEach.call(document.querySelectorAll("[data-toggle='antecipa']"), function (c) {
+        c.setAttribute("data-on", c === tg ? "true" : "false");
+      });
+      return;
+    }
+    if (ev.target.closest("[data-action='salvar']")) {
+      var nome = val("f-nome");
+      var msg = document.getElementById("msg");
+      if (!nome) { msg.textContent = "Informe ao menos o nome da dívida."; msg.classList.add("terra"); return; }
+      msg.classList.remove("terra");
+      msg.textContent = '"' + nome + '" seria registrada. No protótipo nada é persistido — os campos ficam prontos para integrar ao backend.';
+    }
+  });
+
+  update();
+})();
+</script>
+</body>
+</html>

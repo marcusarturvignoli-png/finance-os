@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Finance OS — cadastrar nova receita: recorrente, variável, prevista e recebida.">
+<title>finance os — nova receita</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="orbital" width="32" height="32" viewBox="0 0 100 100" aria-hidden="true"><path class="arc" d="M76.54 25.68 A36 36 0 1 1 63.78 16.74" stroke-width="9"/><circle class="dot" cx="50" cy="50" r="12"/></svg>
+      <div><span class="wordmark">finance os</span><span class="sub">by pragma</span></div>
+    </div>
+    <nav class="nav" data-open="false">
+      <a href="index.html">dashboard <span class="step">01</span></a>
+      <a href="conexoes.html">conexões <span class="step">02</span></a>
+      <a href="receitas.html" aria-current="page">receitas <span class="step">03</span></a>
+      <a href="despesas.html">despesas <span class="step">04</span></a>
+      <a href="dividas.html">dívidas <span class="step">05</span></a>
+    </nav>
+    <button class="menu-btn" data-action="toggle-menu">menu</button>
+    <div class="side-foot">
+      <div class="person"><span class="ava">MV</span><div><b>Marcus V.</b><span>conta pessoal</span></div></div>
+      <button class="theme-toggle" data-action="toggle-theme">modo escuro</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="wrap">
+      <a href="receitas.html" class="backlink">← receitas</a>
+      <header class="page-head" style="padding-top:18px">
+        <div class="eyebrow">módulo 03 · cadastro</div>
+        <h1>nova receita.</h1>
+        <p class="lede">Registre uma entrada — fixa ou variável. <em>Para renda variável, o sistema trabalha com média e cenário conservador.</em></p>
+      </header>
+
+      <section class="section">
+        <div class="cols">
+          <form id="form" onsubmit="return false" novalidate>
+            <div class="section-title"><h2>dados da receita</h2></div>
+            <div class="form-grid">
+              <div class="field" style="grid-column:1/-1"><label for="f-fonte">fonte</label><input id="f-fonte" type="text" placeholder="ex.: Salário, Comissão, Aluguel"></div>
+              <div class="field"><label for="f-tipo">tipo</label>
+                <select id="f-tipo">
+                  <option>salário</option><option>pró-labore</option><option>distribuição de lucros</option>
+                  <option>rendimentos</option><option>comissões</option><option>receita extra</option>
+                </select>
+              </div>
+              <div class="field"><label for="f-rec">recorrência</label>
+                <select id="f-rec"><option value="mensal">recorrente mensal</option><option value="variavel">recorrente variável</option><option value="eventual">eventual</option></select>
+              </div>
+              <div class="field"><label for="f-valor">valor previsto (R$)</label><input id="f-valor" type="text" inputmode="decimal" placeholder="0,00"></div>
+              <div class="field"><label for="f-data">data prevista</label><input id="f-data" type="text" inputmode="numeric" placeholder="dd/mm ou dia 05"></div>
+              <div class="field"><label for="f-conta">conta de recebimento</label>
+                <select id="f-conta"><option>Nubank</option><option>Itaú</option><option>Inter</option><option>a definir</option></select>
+              </div>
+            </div>
+
+            <div style="margin-top:24px">
+              <div class="eyebrow" style="margin-bottom:10px">já foi recebida?</div>
+              <div class="chips">
+                <span class="chip" data-toggle="receb" data-val="nao" data-on="true">ainda prevista</span>
+                <span class="chip" data-toggle="receb" data-val="sim" data-on="false">já recebida</span>
+              </div>
+            </div>
+
+            <div id="varBox" class="note-card" style="margin-top:24px" hidden><span class="lab">variável</span><p>Como é renda variável, as projeções do mês vão usar o <b>cenário conservador</b> (média histórica menos a oscilação típica), não o valor cheio.</p></div>
+
+            <div style="display:flex;gap:12px;align-items:center;margin-top:30px">
+              <button class="btn terra" data-action="salvar">salvar receita</button>
+              <a href="receitas.html" class="btn ghost">cancelar</a>
+              <span class="deadpan" id="msg"></span>
+            </div>
+          </form>
+
+          <aside>
+            <div class="section-title"><h2>prévia</h2><span class="note">como vai aparecer</span></div>
+            <div style="border:1px solid var(--rule);padding:4px 0">
+              <div class="row" style="padding:16px 20px;border-bottom:0">
+                <div class="rt"><b id="pvFonte">nova receita</b><span id="pvMeta">tipo · recorrência</span></div>
+                <div class="rv"><div class="a num" id="pvValor">R$ 0</div><div class="b" id="pvStatus">prevista</div></div>
+              </div>
+            </div>
+            <div class="metrics" style="grid-template-columns:1fr 1fr;margin-top:18px">
+              <div class="metric"><div class="k">valor previsto</div><div class="v sm num" id="pvPrev">R$ 0</div></div>
+              <div class="metric" id="pvConsBox"><div class="k">usado no planejamento</div><div class="v sm num" id="pvCons">R$ 0</div><div class="foot" id="pvConsFoot">valor cheio</div></div>
+            </div>
+            <p class="deadpan" style="margin-top:14px">Protótipo: ao salvar, a receita entraria em Receitas e na renda do mês. Nada é persistido ainda.</p>
+          </aside>
+        </div>
+      </section>
+
+      <footer class="foot">
+        <div class="mk"><svg class="orbital" width="18" height="18" viewBox="0 0 100 100" aria-hidden="true"><path class="arc" d="M76.54 25.68 A36 36 0 1 1 63.78 16.74" stroke-width="9"/><circle class="dot" cx="50" cy="50" r="12"/></svg><span class="serif" style="font-size:1rem">finance os</span></div>
+        Protótipo navegável · cadastro de receita. Dados fictícios em BRL.
+      </footer>
+    </div>
+  </main>
+</div>
+
+<script src="app.js"></script>
+<script>
+(function () {
+  "use strict";
+  function num(id) { var v = (document.getElementById(id).value || "").replace(/\./g, "").replace(",", "."); var n = parseFloat(v); return isNaN(n) ? 0 : n; }
+  function val(id) { return (document.getElementById(id).value || "").trim(); }
+  function brl(v) { return "R$ " + Math.round(v).toLocaleString("pt-BR"); }
+  var recebida = false;
+
+  function update() {
+    var fonte = val("f-fonte") || "nova receita";
+    var tipo = val("f-tipo"); var rec = document.getElementById("f-rec").value;
+    var valor = num("f-valor");
+    document.getElementById("pvFonte").textContent = fonte.toLowerCase();
+    document.getElementById("pvMeta").textContent = tipo + " · " + (rec === "variavel" ? "recorrente variável" : rec === "mensal" ? "recorrente mensal" : "eventual");
+    document.getElementById("pvValor").textContent = brl(valor);
+    document.getElementById("pvPrev").textContent = brl(valor);
+    document.getElementById("pvStatus").textContent = recebida ? "recebida" : "prevista";
+
+    var isVar = rec === "variavel";
+    document.getElementById("varBox").hidden = !isVar;
+    var cons = isVar ? valor * 0.78 : valor; // cenário conservador ~ -22%
+    document.getElementById("pvCons").textContent = brl(cons);
+    document.getElementById("pvConsFoot").textContent = isVar ? "cenário conservador" : "valor cheio";
+    document.getElementById("pvConsBox").className = "metric" + (isVar ? " accent" : "");
+  }
+
+  var f = document.getElementById("form");
+  f.addEventListener("input", update); f.addEventListener("change", update);
+
+  document.addEventListener("click", function (ev) {
+    var tg = ev.target.closest("[data-toggle='receb']");
+    if (tg) {
+      recebida = tg.getAttribute("data-val") === "sim";
+      Array.prototype.forEach.call(document.querySelectorAll("[data-toggle='receb']"), function (c) { c.setAttribute("data-on", c === tg ? "true" : "false"); });
+      update(); return;
+    }
+    if (ev.target.closest("[data-action='salvar']")) {
+      var fonte = val("f-fonte"); var msg = document.getElementById("msg");
+      if (!fonte) { msg.textContent = "Informe ao menos a fonte."; msg.classList.add("terra"); return; }
+      msg.classList.remove("terra");
+      msg.textContent = '"' + fonte + '" seria registrada. No protótipo nada é persistido.';
+    }
+  });
+
+  update();
+})();
+</script>
+</body>
+</html>

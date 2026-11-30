@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Finance OS — novo lançamento manual: despesa ou receita, categoria e conta.">
+<title>finance os — novo lançamento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="orbital" width="32" height="32" viewBox="0 0 100 100" aria-hidden="true"><path class="arc" d="M76.54 25.68 A36 36 0 1 1 63.78 16.74" stroke-width="9"/><circle class="dot" cx="50" cy="50" r="12"/></svg>
+      <div><span class="wordmark">finance os</span><span class="sub">by pragma</span></div>
+    </div>
+    <nav class="nav" data-open="false">
+      <a href="index.html">dashboard <span class="step">01</span></a>
+      <a href="conexoes.html">conexões <span class="step">02</span></a>
+      <a href="receitas.html">receitas <span class="step">03</span></a>
+      <a href="despesas.html" aria-current="page">despesas <span class="step">04</span></a>
+      <a href="dividas.html">dívidas <span class="step">05</span></a>
+    </nav>
+    <button class="menu-btn" data-action="toggle-menu">menu</button>
+    <div class="side-foot">
+      <div class="person"><span class="ava">MV</span><div><b>Marcus V.</b><span>conta pessoal</span></div></div>
+      <button class="theme-toggle" data-action="toggle-theme">modo escuro</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="wrap">
+      <a href="despesas.html" class="backlink">← despesas</a>
+      <header class="page-head" style="padding-top:18px">
+        <div class="eyebrow">módulo 04 · cadastro</div>
+        <h1>novo lançamento.</h1>
+        <p class="lede">Lance manualmente o que não veio pela sincronização. <em>O Finance OS sugere a categoria; você confirma ou ajusta.</em></p>
+      </header>
+
+      <section class="section">
+        <div class="cols">
+          <form id="form" onsubmit="return false" novalidate>
+            <div class="section-title"><h2>lançamento</h2></div>
+
+            <div style="margin-bottom:22px">
+              <div class="eyebrow" style="margin-bottom:10px">tipo</div>
+              <div class="chips">
+                <span class="chip" data-toggle="tipo" data-val="despesa" data-on="true">despesa</span>
+                <span class="chip" data-toggle="tipo" data-val="receita" data-on="false">receita</span>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field" style="grid-column:1/-1"><label for="f-desc">descrição</label><input id="f-desc" type="text" placeholder="ex.: Almoço, Uber, Reembolso"></div>
+              <div class="field"><label for="f-valor">valor (R$)</label><input id="f-valor" type="text" inputmode="decimal" placeholder="0,00"></div>
+              <div class="field"><label for="f-data">data</label><input id="f-data" type="text" inputmode="numeric" placeholder="dd/mm"></div>
+              <div class="field"><label for="f-cat">categoria</label>
+                <select id="f-cat">
+                  <option>moradia</option><option>alimentação</option><option>supermercado</option><option selected>restaurantes</option>
+                  <option>transporte</option><option>combustível</option><option>saúde</option><option>academia</option>
+                  <option>assinaturas</option><option>lazer</option><option>viagens</option><option>compras</option>
+                  <option>educação</option><option>pets</option><option>impostos</option><option>outros</option>
+                </select>
+              </div>
+              <div class="field"><label for="f-conta">conta</label>
+                <select id="f-conta"><option>Nubank</option><option>Itaú</option><option>Inter</option><option>dinheiro</option></select>
+              </div>
+            </div>
+
+            <div style="margin-top:24px">
+              <div class="eyebrow" style="margin-bottom:10px">é recorrente?</div>
+              <div class="chips">
+                <span class="chip" data-toggle="rec" data-val="nao" data-on="true">pontual</span>
+                <span class="chip" data-toggle="rec" data-val="sim" data-on="false">recorrente mensal</span>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:12px;align-items:center;margin-top:30px">
+              <button class="btn terra" data-action="salvar">salvar lançamento</button>
+              <a href="despesas.html" class="btn ghost">cancelar</a>
+              <span class="deadpan" id="msg"></span>
+            </div>
+          </form>
+
+          <aside>
+            <div class="section-title"><h2>prévia</h2><span class="note">como vai aparecer no extrato</span></div>
+            <div style="border:1px solid var(--rule)">
+              <table class="ledger" style="margin:0">
+                <thead><tr><th>data</th><th>descrição</th><th>categoria</th><th class="r">valor</th></tr></thead>
+                <tbody><tr>
+                  <td class="quiet num" id="pvData">—</td>
+                  <td class="in" id="pvDesc">novo lançamento</td>
+                  <td class="quiet" id="pvCat">restaurantes</td>
+                  <td class="r" id="pvValor"><span class="out">R$ 0</span></td>
+                </tr></tbody>
+              </table>
+            </div>
+            <div class="metrics" style="grid-template-columns:1fr 1fr;margin-top:18px">
+              <div class="metric"><div class="k">impacto</div><div class="v sm" id="pvImpacto">despesa</div></div>
+              <div class="metric"><div class="k">repetição</div><div class="v sm" id="pvRep">pontual</div></div>
+            </div>
+            <p class="deadpan" id="pvHint" style="margin-top:14px">A IA sugeriu "restaurantes" pela descrição. Ajuste se necessário — ela aprende com a correção.</p>
+          </aside>
+        </div>
+      </section>
+
+      <footer class="foot">
+        <div class="mk"><svg class="orbital" width="18" height="18" viewBox="0 0 100 100" aria-hidden="true"><path class="arc" d="M76.54 25.68 A36 36 0 1 1 63.78 16.74" stroke-width="9"/><circle class="dot" cx="50" cy="50" r="12"/></svg><span class="serif" style="font-size:1rem">finance os</span></div>
+        Protótipo navegável · novo lançamento. Dados fictícios em BRL.
+      </footer>
+    </div>
+  </main>
+</div>
+
+<script src="app.js"></script>
+<script>
+(function () {
+  "use strict";
+  function num(id) { var v = (document.getElementById(id).value || "").replace(/\./g, "").replace(",", "."); var n = parseFloat(v); return isNaN(n) ? 0 : n; }
+  function val(id) { return (document.getElementById(id).value || "").trim(); }
+  function brl(v) { return "R$ " + Math.round(v).toLocaleString("pt-BR"); }
+  var tipo = "despesa", rec = false;
+
+  function update() {
+    document.getElementById("pvData").textContent = val("f-data") || "hoje";
+    document.getElementById("pvDesc").textContent = val("f-desc") || "novo lançamento";
+    document.getElementById("pvCat").textContent = val("f-cat");
+    var v = num("f-valor");
+    var cls = tipo === "despesa" ? "out" : "in";
+    document.getElementById("pvValor").innerHTML = '<span class="' + cls + '">' + (tipo === "despesa" ? brl(v) : "+ " + brl(v)) + '</span>';
+    document.getElementById("pvImpacto").textContent = tipo;
+    document.getElementById("pvRep").textContent = rec ? "mensal" : "pontual";
+    document.getElementById("pvHint").hidden = (tipo !== "despesa");
+  }
+
+  var f = document.getElementById("form");
+  f.addEventListener("input", update); f.addEventListener("change", update);
+
+  document.addEventListener("click", function (ev) {
+    var tt = ev.target.closest("[data-toggle='tipo']");
+    if (tt) { tipo = tt.getAttribute("data-val");
+      Array.prototype.forEach.call(document.querySelectorAll("[data-toggle='tipo']"), function (c) { c.setAttribute("data-on", c === tt ? "true" : "false"); });
+      update(); return; }
+    var tr = ev.target.closest("[data-toggle='rec']");
+    if (tr) { rec = tr.getAttribute("data-val") === "sim";
+      Array.prototype.forEach.call(document.querySelectorAll("[data-toggle='rec']"), function (c) { c.setAttribute("data-on", c === tr ? "true" : "false"); });
+      update(); return; }
+    if (ev.target.closest("[data-action='salvar']")) {
+      var d = val("f-desc"); var msg = document.getElementById("msg");
+      if (!d) { msg.textContent = "Informe a descrição."; msg.classList.add("terra"); return; }
+      msg.classList.remove("terra");
+      msg.textContent = '"' + d + '" (' + tipo + ') seria lançado. No protótipo nada é persistido.';
+    }
+  });
+
+  update();
+})();
+</script>
+</body>
+</html>

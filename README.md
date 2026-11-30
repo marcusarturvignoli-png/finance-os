@@ -31,6 +31,16 @@ Abrem ao clicar nos itens das listas, via `?id=`:
 | `categoria.html` | Despesas | Lançamentos da categoria, tendência de 12 meses e comparação com a média |
 | `receita.html` | Receitas | Histórico de recebimentos, previsto × recebido e base do cálculo conservador |
 
+### Telas de cadastro
+
+Formulário completo + prévia ao vivo do que está sendo criado. Abrem pelos botões "+ nova…":
+
+| Página | Abre de | Campos |
+|---|---|---|
+| `nova-divida.html` | Dívidas | Todos os campos do Módulo 5 (contratado, original, juros m/a, parcelas, saldo, vencimento, antecipação, situação); estima o juros anual pelo mensal |
+| `nova-receita.html` | Receitas | Fonte, tipo, recorrência, valor previsto, data, conta; aplica cenário conservador para renda variável |
+| `novo-lancamento.html` | Despesas | Despesa/receita, descrição, valor, categoria, conta, data, recorrência; sugere categoria |
+
 > Dados fictícios em BRL, apenas para validar a visão do produto.
 
 ## Identidade (Pragma)
