@@ -92,7 +92,7 @@
               <div class="metric"><div class="k">valor previsto</div><div class="v sm num" id="pvPrev">R$ 0</div></div>
               <div class="metric" id="pvConsBox"><div class="k">usado no planejamento</div><div class="v sm num" id="pvCons">R$ 0</div><div class="foot" id="pvConsFoot">valor cheio</div></div>
             </div>
-            <p class="deadpan" style="margin-top:14px">Protótipo: ao salvar, a receita entraria em Receitas e na renda do mês. Nada é persistido ainda.</p>
+            <p class="deadpan" style="margin-top:14px">Ao salvar, a receita entra em Receitas e na renda do mês — e fica salva neste navegador.</p>
           </aside>
         </div>
       </section>
@@ -106,6 +106,7 @@
 </div>
 
 <script src="app.js"></script>
+<script src="store.js"></script>
 <script>
 (function () {
   "use strict";
@@ -114,30 +115,24 @@
   function brl(v) { return "R$ " + Math.round(v).toLocaleString("pt-BR"); }
   var recebida = false;
 
-  // modo edição via ?id=
-  var SRC = {
-    salario: { n: "Salário líquido", tipo: "salário", rec: "mensal", valor: 8500, data: "dia 05", conta: "Itaú", recebida: true },
-    rendimentos: { n: "Rendimentos", tipo: "rendimentos", rec: "mensal", valor: 350, data: "dia 10", conta: "Itaú", recebida: true },
-    comissoes: { n: "Comissão de vendas", tipo: "comissões", rec: "variavel", valor: 1200, data: "dia 28", conta: "Nubank", recebida: false },
-    aluguel: { n: "Aluguel de quitinete", tipo: "receita extra", rec: "mensal", valor: 1200, data: "dia 08", conta: "Inter", recebida: true }
-  };
+  // modo edição via ?id= (lê do store)
   var editId = new URLSearchParams(location.search).get("id");
-  var editing = editId && SRC[editId];
+  var editing = editId ? FOS.get("incomes", editId) : null;
   if (editing) {
-    var ed = SRC[editId];
-    document.getElementById("f-fonte").value = ed.n;
-    document.getElementById("f-tipo").value = ed.tipo;
-    document.getElementById("f-rec").value = ed.rec;
-    document.getElementById("f-valor").value = ed.valor.toLocaleString("pt-BR");
-    document.getElementById("f-data").value = ed.data;
-    document.getElementById("f-conta").value = ed.conta;
-    recebida = ed.recebida;
+    var ed = editing;
+    document.getElementById("f-fonte").value = ed.source;
+    document.getElementById("f-tipo").value = ed.type;
+    document.getElementById("f-rec").value = ed.recurrence;
+    document.getElementById("f-valor").value = ed.amount.toLocaleString("pt-BR");
+    document.getElementById("f-data").value = ed.date || "";
+    if (ed.account) document.getElementById("f-conta").value = ed.account;
+    recebida = ed.received;
     Array.prototype.forEach.call(document.querySelectorAll("[data-toggle='receb']"), function (c) {
       c.setAttribute("data-on", (c.getAttribute("data-val") === "sim") === recebida ? "true" : "false");
     });
     document.getElementById("eyebrow").textContent = "módulo 03 · edição";
     document.getElementById("title").textContent = "editar receita.";
-    document.getElementById("lede").innerHTML = "Ajuste os dados de <em>" + ed.n.toLowerCase() + "</em>.";
+    document.getElementById("lede").innerHTML = "Ajuste os dados de <em>" + FOS.esc(ed.source.toLowerCase()) + "</em>.";
     document.getElementById("btnSalvar").textContent = "salvar alterações";
     document.getElementById("btnExcluir").hidden = false;
     document.title = "finance os — editar receita";
@@ -174,8 +169,12 @@
     if (ev.target.closest("[data-action='salvar']")) {
       var fonte = val("f-fonte"); var msg = document.getElementById("msg");
       if (!fonte) { msg.textContent = "Informe ao menos a fonte."; msg.classList.add("terra"); return; }
-      msg.classList.remove("terra");
-      msg.textContent = editing ? 'Alterações em "' + fonte + '" salvas. No protótipo nada é persistido.' : '"' + fonte + '" seria registrada. No protótipo nada é persistido.';
+      var rec = {
+        source: fonte, type: val("f-tipo"), recurrence: document.getElementById("f-rec").value,
+        amount: num("f-valor"), date: val("f-data"), account: val("f-conta"), received: recebida
+      };
+      if (editing) FOS.update("incomes", editId, rec); else FOS.add("incomes", rec);
+      location.href = "receitas.html";
       return;
     }
     if (ev.target.closest("[data-action='excluir']")) {
@@ -184,7 +183,8 @@
     }
     if (ev.target.closest("[data-action='excluir-nao']")) { document.getElementById("msg").textContent = ""; return; }
     if (ev.target.closest("[data-action='excluir-sim']")) {
-      document.querySelector(".section").innerHTML = '<div class="removed-note"><div style="flex:1"><b>Receita removida.</b><div class="deadpan">No protótipo nada é persistido.</div></div><a class="btn ghost" href="receitas.html">voltar para receitas</a></div>';
+      if (editing) FOS.remove("incomes", editId);
+      location.href = "receitas.html";
       return;
     }
   });

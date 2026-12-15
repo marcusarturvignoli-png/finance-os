@@ -37,7 +37,7 @@
       <header class="page-head">
         <div class="eyebrow">módulo 03 · entradas</div>
         <h1>receitas.</h1>
-        <p class="lede">Toda entrada registrada, com data prevista e <em>a distinção entre o que foi prometido e o que de fato caiu na conta.</em> Para renda variável, trabalhamos com média histórica e cenário conservador.</p>
+        <p class="lede">Toda entrada registrada, com data prevista e <em>a distinção entre o que foi prometido e o que de fato caiu na conta.</em> Para renda variável, trabalhamos com cenário conservador.</p>
       </header>
 
       <div class="empty-state">
@@ -48,152 +48,94 @@
       </div>
 
       <section class="section">
-        <div class="metrics">
-          <div class="metric"><div class="k">prevista no mês</div><div class="v num">R$ 10.050</div><div class="foot">soma de todas as fontes</div></div>
-          <div class="metric"><div class="k">já recebida</div><div class="v num">R$ 8.850</div><div class="foot">88% do previsto</div></div>
-          <div class="metric accent"><div class="k">a receber</div><div class="v num">R$ 1.200</div><div class="foot">comissão · prev. 28/11</div></div>
-          <div class="metric"><div class="k">média mensal (12m)</div><div class="v num">R$ 9.740</div><div class="foot">base para projeção</div></div>
-        </div>
+        <div class="metrics" id="metrics"></div>
       </section>
 
-      <!-- fontes de receita -->
       <section class="section">
         <div class="section-title">
           <h2>fontes de receita</h2>
-          <span class="note">novembro 2025</span>
+          <span class="note" id="fontesNote"></span>
           <span class="spacer"></span>
           <a class="btn" href="nova-receita.html">+ nova receita</a>
         </div>
         <div class="table-scroll">
           <table class="table">
-            <thead>
-              <tr><th>fonte</th><th>tipo</th><th>recorrência</th><th>previsto p/</th><th>situação</th><th class="r">valor</th></tr>
-            </thead>
+            <thead><tr><th>fonte</th><th>tipo</th><th>recorrência</th><th>previsto p/</th><th>situação</th><th class="r">valor</th></tr></thead>
             <tbody id="incomeBody"></tbody>
           </table>
         </div>
       </section>
 
-      <!-- renda variável -->
-      <section class="section">
+      <section class="section" id="varSection">
         <div class="cols">
           <div>
-            <div class="section-title"><h2>renda variável</h2><span class="note">comissões · 12 meses</span></div>
-            <p class="quiet" style="max-width:48ch">Comissões oscilam. Em vez de contar com o pico, o Finance OS projeta pelo <b>cenário conservador</b> — a média menos a volatilidade — para você nunca planejar sobre um mês que pode não vir.</p>
-            <svg id="varChart" viewBox="0 0 640 220" width="100%" height="auto" role="img" aria-label="Comissões dos últimos 12 meses"></svg>
-            <div style="display:flex;gap:22px;flex-wrap:wrap;margin-top:8px" class="deadpan">
-              <span>▪ comissão mensal</span><span>— média (R$ 1.410)</span><span class="terra">— cenário conservador (R$ 980)</span>
+            <div class="section-title"><h2>renda variável</h2><span class="note">planejada pelo conservador</span></div>
+            <p class="quiet" style="max-width:48ch">Entradas que oscilam (comissões, autônomo). Em vez de contar com o valor cheio, o planejamento do mês usa o <b>cenário conservador</b> (cerca de 78% do previsto), para você nunca planejar sobre um mês que pode não vir.</p>
+            <div class="table-scroll" style="margin-top:12px">
+              <table class="table">
+                <thead><tr><th>fonte</th><th class="r">previsto</th><th class="r">conservador</th></tr></thead>
+                <tbody id="varBody"></tbody>
+              </table>
             </div>
           </div>
           <div>
-            <div class="section-title"><h2>cenários</h2></div>
-            <div class="metrics" style="grid-template-columns:1fr">
-              <div class="metric"><div class="k">otimista (melhor trimestre)</div><div class="v sm num">R$ 1.980</div><div class="foot">só para teto, nunca para planejar</div></div>
-              <div class="metric"><div class="k">média histórica</div><div class="v sm num">R$ 1.410</div><div class="foot">12 meses</div></div>
-              <div class="metric accent"><div class="k">conservador (planejamento)</div><div class="v sm num">R$ 980</div><div class="foot">usado nas projeções do mês</div></div>
-            </div>
+            <div class="section-title"><h2>no planejamento</h2></div>
+            <div class="metrics" style="grid-template-columns:1fr" id="varCards"></div>
             <p class="pull" style="margin-top:26px">o plano se faz sobre o que é certo, não sobre o que se espera.</p>
           </div>
         </div>
       </section>
 
-      <!-- cadastro (prévia) -->
-      <section class="section">
-        <div class="section-title"><h2>cadastrar receita</h2><span class="note">prévia do formulário</span></div>
-        <form class="form-grid" id="incForm" onsubmit="return false">
-          <div class="field"><label for="f-fonte">fonte</label><input id="f-fonte" type="text" placeholder="ex.: salário, comissão, aluguel"></div>
-          <div class="field"><label for="f-tipo">tipo</label>
-            <select id="f-tipo">
-              <option>salário</option><option>pró-labore</option><option>distribuição de lucros</option>
-              <option>rendimentos</option><option>comissões</option><option>receita extra</option>
-            </select>
-          </div>
-          <div class="field"><label for="f-rec">recorrência</label>
-            <select id="f-rec"><option>recorrente mensal</option><option>recorrente variável</option><option>eventual</option></select>
-          </div>
-          <div class="field"><label for="f-data">data prevista</label><input id="f-data" type="text" placeholder="dd/mm" inputmode="numeric"></div>
-          <div class="field"><label for="f-valor">valor previsto (R$)</label><input id="f-valor" type="text" placeholder="0,00" inputmode="decimal"></div>
-          <div class="field" style="justify-content:flex-end"><button class="btn terra" data-action="salvar">salvar receita</button></div>
-        </form>
-        <p class="deadpan" id="formMsg" style="margin-top:16px">Receita variável? Marque "recorrente variável" — o sistema aprende a média e aplica o cenário conservador automaticamente.</p>
-      </section>
-
       <footer class="foot">
         <div class="mk"><svg class="orbital" width="18" height="18" viewBox="0 0 100 100" aria-hidden="true"><path class="arc" d="M76.54 25.68 A36 36 0 1 1 63.78 16.74" stroke-width="9"/><circle class="dot" cx="50" cy="50" r="12"/></svg><span class="serif" style="font-size:1rem">finance os</span></div>
-        Protótipo navegável · módulo 03 de 05. Dados fictícios em BRL.
+        Protótipo navegável · módulo 03 de 05. Os dados são seus e ficam salvos neste navegador.
       </footer>
     </div>
   </main>
 </div>
 
 <script src="app.js"></script>
+<script src="store.js"></script>
 <script>
 (function () {
   "use strict";
-  function brl(v) { return "R$ " + Math.round(v).toLocaleString("pt-BR"); }
+  var brl = FOS.brl;
+  var incomes = FOS.list("incomes");
+  FOS.applyEmptyUI(incomes.length > 0);
+  if (!incomes.length) return;
 
-  var income = [
-    { f: "Salário líquido", t: "salário", r: "recorrente mensal", d: "05/11", s: "recebido", v: 8500 },
-    { f: "Rendimentos (Tesouro + CDB)", t: "rendimentos", r: "recorrente mensal", d: "10/11", s: "recebido", v: 350 },
-    { f: "Comissão de vendas", t: "comissões", r: "recorrente variável", d: "28/11", s: "previsto", v: 1200 },
-    { f: "Aluguel de quitinete", t: "receita extra", r: "recorrente mensal", d: "08/11", s: "recebido", v: 0, hidden: true }
-  ].filter(function (x) { return !x.hidden; });
+  var prevista = incomes.reduce(function (a, i) { return a + i.amount; }, 0);
+  var recebida = incomes.reduce(function (a, i) { return a + (i.received ? i.amount : 0); }, 0);
+  var fixas = incomes.filter(function (i) { return i.recurrence !== "variavel"; }).reduce(function (a, i) { return a + i.amount; }, 0);
+  var variaveis = incomes.filter(function (i) { return i.recurrence === "variavel"; });
 
-  var INC_ID = { "Salário líquido": "salario", "Rendimentos (Tesouro + CDB)": "rendimentos", "Comissão de vendas": "comissoes" };
-  document.getElementById("incomeBody").innerHTML = income.map(function (i) {
-    var st = i.s === "recebido"
-      ? '<span class="status ok">recebido</span>'
-      : '<span class="status alert">previsto</span>';
-    var fonte = INC_ID[i.f] ? '<a class="name" href="receita.html?id=' + INC_ID[i.f] + '" style="border-bottom:1px solid var(--rule)">' + i.f + '</a>' : '<span class="name">' + i.f + '</span>';
-    return '<tr><td>' + fonte + '</td><td class="quiet">' + i.t + '</td><td class="quiet">' + i.r + '</td>' +
-      '<td class="num quiet">' + i.d + '</td><td>' + st + '</td><td class="r amt num">' + brl(i.v) + '</td></tr>';
+  document.getElementById("metrics").innerHTML =
+    '<div class="metric"><div class="k">prevista no mês</div><div class="v num">' + brl(prevista) + '</div><div class="foot">' + incomes.length + " fontes</div></div>" +
+    '<div class="metric"><div class="k">já recebida</div><div class="v num">' + brl(recebida) + '</div><div class="foot">' + (prevista ? Math.round(recebida / prevista * 100) : 0) + "% do previsto</div></div>" +
+    '<div class="metric accent"><div class="k">a receber</div><div class="v num">' + brl(prevista - recebida) + '</div><div class="foot">entradas ainda previstas</div></div>' +
+    '<div class="metric"><div class="k">renda fixa mensal</div><div class="v num">' + brl(fixas) + '</div><div class="foot">base estável</div></div>';
+
+  document.getElementById("fontesNote").textContent = incomes.length + (incomes.length === 1 ? " fonte" : " fontes");
+  var recLabel = { mensal: "recorrente mensal", variavel: "recorrente variável", eventual: "eventual" };
+  document.getElementById("incomeBody").innerHTML = incomes.map(function (i) {
+    var st = i.received ? '<span class="status ok">recebido</span>' : '<span class="status alert">previsto</span>';
+    return '<tr><td><a class="name" href="receita.html?id=' + i.id + '" style="border-bottom:1px solid var(--rule)">' + FOS.esc(i.source) + '</a></td>' +
+      '<td class="quiet">' + FOS.esc(i.type) + '</td><td class="quiet">' + (recLabel[i.recurrence] || i.recurrence) + '</td>' +
+      '<td class="num quiet">' + FOS.esc(i.date || "—") + '</td><td>' + st + '</td><td class="r amt num">' + brl(i.amount) + '</td></tr>';
   }).join("");
 
-  // gráfico renda variável (comissões 12m)
-  var com = [1620, 890, 1340, 2050, 1180, 1420, 980, 1760, 1210, 1980, 1050, 1200];
-  var avg = 1410, cons = 980;
-  var W = 640, H = 220, padL = 46, padR = 14, padT = 16, padB = 28;
-  var hi = 2200, lo = 0;
-  function X(i) { return padL + (i + 0.5) / com.length * (W - padL - padR); }
-  function Y(v) { return padT + (1 - (v - lo) / (hi - lo)) * (H - padT - padB); }
-  function tok(n, f) { return (getComputedStyle(document.documentElement).getPropertyValue(n).trim() || f); }
-  function draw() {
-    var ink = tok("--ink", "#0a0a0a"), faint = tok("--ink-40", "#8a827a"),
-        rule = tok("--rule", "rgba(0,0,0,.14)"), terra = tok("--terra", "#b5532a"), soft = tok("--rule-soft", "rgba(0,0,0,.08)");
-    var bw = (W - padL - padR) / com.length * 0.5;
-    var g = "";
-    [0, 1100, 2200].forEach(function (val) {
-      var yy = Y(val);
-      g += '<line x1="' + padL + '" y1="' + yy + '" x2="' + (W - padR) + '" y2="' + yy + '" stroke="' + rule + '" stroke-width="1"/>';
-      g += '<text x="' + (padL - 8) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="10" fill="' + faint + '" font-family="Inter,sans-serif">' + (val / 1000).toFixed(1).replace(".0", "") + 'k</text>';
-    });
-    com.forEach(function (v, i) {
-      var h = Y(0) - Y(v);
-      g += '<rect x="' + (X(i) - bw / 2).toFixed(1) + '" y="' + Y(v).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + ink + '" opacity="0.82"/>';
-    });
-    g += '<line x1="' + padL + '" y1="' + Y(avg).toFixed(1) + '" x2="' + (W - padR) + '" y2="' + Y(avg).toFixed(1) + '" stroke="' + faint + '" stroke-width="1.4" stroke-dasharray="5 4"/>';
-    g += '<line x1="' + padL + '" y1="' + Y(cons).toFixed(1) + '" x2="' + (W - padR) + '" y2="' + Y(cons).toFixed(1) + '" stroke="' + terra + '" stroke-width="1.6"/>';
-    var labs = ["d", "j", "f", "m", "a", "m", "j", "j", "a", "s", "o", "n"];
-    com.forEach(function (v, i) { g += '<text x="' + X(i).toFixed(1) + '" y="' + (H - 9) + '" text-anchor="middle" font-size="9" fill="' + faint + '" font-family="Inter,sans-serif">' + labs[i] + '</text>'; });
-    document.getElementById("varChart").innerHTML = g;
+  // renda variável
+  if (variaveis.length) {
+    document.getElementById("varBody").innerHTML = variaveis.map(function (i) {
+      return '<tr><td class="name">' + FOS.esc(i.source) + '</td><td class="r amt num">' + brl(i.amount) + '</td><td class="r amt num terra">' + brl(i.amount * 0.78) + '</td></tr>';
+    }).join("");
+    var totPrev = variaveis.reduce(function (a, i) { return a + i.amount; }, 0);
+    document.getElementById("varCards").innerHTML =
+      '<div class="metric"><div class="k">previsto (cheio)</div><div class="v sm num">' + brl(totPrev) + '</div><div class="foot">só como teto</div></div>' +
+      '<div class="metric accent"><div class="k">conservador (planejamento)</div><div class="v sm num">' + brl(totPrev * 0.78) + '</div><div class="foot">usado nas projeções</div></div>';
+  } else {
+    document.getElementById("varSection").hidden = true;
   }
-  draw();
-  if (window.matchMedia) { try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw); } catch (e) {} }
-  new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-
-  // interações do formulário (prévia)
-  document.addEventListener("click", function (ev) {
-    if (ev.target.closest("[data-action='salvar']")) {
-      var f = document.getElementById("f-fonte").value.trim();
-      document.getElementById("formMsg").textContent = f
-        ? '"' + f + '" seria registrada — no protótipo nada é persistido ainda.'
-        : "Preencha ao menos a fonte para registrar.";
-    }
-    if (ev.target.closest("[data-action='novo']")) {
-      document.getElementById("f-fonte").focus();
-      document.getElementById("f-fonte").scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-  });
 })();
 </script>
 </body>

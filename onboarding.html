@@ -150,6 +150,7 @@
 </div>
 
 <script src="app.js"></script>
+<script src="store.js"></script>
 <script>
 (function () {
   "use strict";
@@ -191,6 +192,19 @@
       ["compromissos", state.debts === "sim" ? "a cadastrar" : state.debts === "nao" ? "nenhum" : "—"],
       ["meta de comprometimento", "até " + state.meta + "%"]
     ].map(function (m) { return '<div class="metric"><div class="k">' + m[0] + '</div><div class="v sm" style="font-size:1.1rem">' + m[1] + '</div></div>'; }).join("");
+    persist();
+  }
+  function persist() {
+    FOS.reset();
+    state.banks.forEach(function (name) {
+      var bal = Math.round((800 + Math.random() * 6000) / 10) * 10;
+      FOS.add("accounts", { name: name, type: "conta", mark: name.replace(/[^A-Za-zÀ-ú]/g, "").slice(0, 2), balance: bal });
+    });
+    if (state.renda > 0) {
+      var variavel = document.getElementById("rendaTipo").value === "variavel";
+      FOS.add("incomes", { source: "Renda principal", type: variavel ? "comissões" : "salário", recurrence: variavel ? "variavel" : "mensal", amount: state.renda, date: "dia 05", account: state.banks[0] || "", received: !variavel });
+    }
+    FOS.settings({ meta: parseInt(state.meta, 10) || 70, rendaTipo: document.getElementById("rendaTipo").value });
   }
   function rendaLabel() { var t = document.getElementById("rendaTipo").value; return t === "variavel" ? "variável" : t === "mista" ? "mista" : "fixa"; }
 

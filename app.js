@@ -39,23 +39,8 @@
   }
   updateToggleLabels();
 
-  // — dados limpos por padrão; exemplo é opt-in —
-  // Sem preferência salva, o app abre LIMPO (data-empty=true), mostrando onde inserir os dados.
-  function emptyOn() { try { return localStorage.getItem("fos-empty") !== "0"; } catch (e) { return true; } }
-  function applyEmpty() {
-    var on = emptyOn();
-    if (document.body) document.body.setAttribute("data-empty", on ? "true" : "false");
-    Array.prototype.forEach.call(document.querySelectorAll("[data-action='toggle-empty']"), function (b) {
-      b.textContent = on ? "ver dados de exemplo" : "limpar dados";
-    });
-  }
-  applyEmpty();
-  document.addEventListener("click", function (ev) {
-    if (ev.target.closest("[data-action='toggle-empty']")) {
-      try { localStorage.setItem("fos-empty", emptyOn() ? "0" : "1"); } catch (e) {}
-      applyEmpty();
-    }
-  });
+  // O estado vazio e o alternador "ver exemplo / limpar" são controlados por store.js,
+  // que decide por página se há dados e semeia/zera o store.
 
   // fecha o menu mobile ao navegar
   Array.prototype.forEach.call(document.querySelectorAll(".nav a"), function (a) {

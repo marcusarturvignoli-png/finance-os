@@ -116,6 +116,7 @@
 </div>
 
 <script src="app.js"></script>
+<script src="store.js"></script>
 <script>
 (function () {
   "use strict";
@@ -123,6 +124,23 @@
   function val(id) { return (document.getElementById(id).value || "").trim(); }
   function brl(v) { return "R$ " + Math.round(v).toLocaleString("pt-BR"); }
   var tipo = "despesa", rec = false;
+
+  // modo edição via ?id= (lança do store — sempre despesa)
+  var editId = new URLSearchParams(location.search).get("id");
+  var editing = editId ? FOS.get("transactions", editId) : null;
+  if (editing) {
+    document.getElementById("f-desc").value = editing.desc;
+    document.getElementById("f-valor").value = (editing.amount || 0).toLocaleString("pt-BR");
+    document.getElementById("f-data").value = editing.date || "";
+    document.getElementById("f-cat").value = editing.category;
+    if (editing.account) document.getElementById("f-conta").value = editing.account;
+    tipo = editing.type || "despesa"; rec = !!editing.recurring;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-toggle='tipo']"), function (c) { c.setAttribute("data-on", c.getAttribute("data-val") === tipo ? "true" : "false"); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-toggle='rec']"), function (c) { c.setAttribute("data-on", (c.getAttribute("data-val") === "sim") === rec ? "true" : "false"); });
+    var sb = document.querySelector("[data-action='salvar']"); if (sb) sb.textContent = "salvar alterações";
+    var h1 = document.querySelector("h1"); if (h1) h1.textContent = "editar lançamento.";
+    document.title = "finance os — editar lançamento";
+  }
 
   function update() {
     document.getElementById("pvData").textContent = val("f-data") || "hoje";
@@ -151,8 +169,18 @@
     if (ev.target.closest("[data-action='salvar']")) {
       var d = val("f-desc"); var msg = document.getElementById("msg");
       if (!d) { msg.textContent = "Informe a descrição."; msg.classList.add("terra"); return; }
-      msg.classList.remove("terra");
-      msg.textContent = '"' + d + '" (' + tipo + ') seria lançado. No protótipo nada é persistido.';
+      if (editing) {
+        FOS.update("transactions", editId, { desc: d, amount: num("f-valor"), category: val("f-cat"), account: val("f-conta"), date: val("f-data"), recurring: rec });
+        location.href = "despesas.html"; return;
+      }
+      if (tipo === "receita") {
+        FOS.add("incomes", { source: d, type: "receita extra", recurrence: rec ? "mensal" : "eventual", amount: num("f-valor"), date: val("f-data"), account: val("f-conta"), received: true });
+        location.href = "receitas.html";
+      } else {
+        FOS.add("transactions", { desc: d, amount: num("f-valor"), category: val("f-cat"), account: val("f-conta"), date: val("f-data"), type: "despesa", recurring: rec });
+        location.href = "despesas.html";
+      }
+      return;
     }
   });
 

@@ -98,31 +98,36 @@
 </div>
 
 <script src="app.js"></script>
+<script src="store.js"></script>
 <script>
 (function () {
   "use strict";
   function brl(v) { return "R$ " + Math.round(v).toLocaleString("pt-BR"); }
 
-  var DEBTS = {
-    financiamento: { n: "Financiamento de veículo", tipo: "financiamento", inst: "Banco Itaú", mark: "it", contratado: 52000, original: 48000, iM: 0.0142, jm: "1,42%", ja: "18,4%", total: 60, pagas: 28, parcela: 1180, dia: 10, saldo: 34200, antecipa: true, sit: "ativa" },
-    emprestimo: { n: "Empréstimo pessoal", tipo: "empréstimo", inst: "Nubank", mark: "nu", contratado: 15000, original: 15000, iM: 0.0219, jm: "2,19%", ja: "29,7%", total: 24, pagas: 14, parcela: 680, dia: 15, saldo: 8100, antecipa: true, sit: "ativa" },
-    consorcio: { n: "Consórcio imóvel", tipo: "consórcio", inst: "Porto", mark: "po", contratado: 120000, original: 120000, iM: 0, jm: "—", ja: "taxa adm 16%", total: 180, pagas: 54, parcela: 840, dia: 8, saldo: 105840, antecipa: false, sit: "ativa", semJuros: true, nota: "Carta não contemplada. Sem juros, com taxa de administração diluída." },
-    reforma: { n: "Reforma (CDC)", tipo: "empréstimo", inst: "Inter", mark: "in", contratado: 7000, original: 7000, iM: 0.0189, jm: "1,89%", ja: "25,2%", total: 18, pagas: 9, parcela: 390, dia: 20, saldo: 3510, antecipa: true, sit: "ativa" },
-    notebook: { n: "Notebook parcelado", tipo: "parcelado", inst: "Cartão Itaú", mark: "it", contratado: 4200, original: 4200, iM: 0, jm: "0%", ja: "0%", total: 10, pagas: 6, parcela: 420, dia: 5, saldo: 1680, antecipa: true, semJuros: true, sit: "ativa" }
-  };
-
   var id = new URLSearchParams(location.search).get("id");
-  var d = DEBTS[id] || DEBTS.financiamento;
+  var raw = id ? FOS.get("debts", id) : null;
+  if (!raw) {
+    document.querySelector(".main .wrap").innerHTML = '<a href="dividas.html" class="backlink">← dívidas</a><div style="padding-top:40px"><div class="removed-note"><div style="flex:1"><b>Compromisso não encontrado.</b><div class="deadpan">Talvez tenha sido removido.</div></div><a class="btn ghost" href="dividas.html">voltar para dívidas</a></div></div>';
+    return;
+  }
+  var d = {
+    n: raw.name, tipo: raw.type, inst: raw.inst, mark: (raw.mark || raw.name.slice(0, 2)).toLowerCase(),
+    contratado: raw.contratado, original: raw.original, iM: (raw.jm || 0) / 100,
+    jm: raw.jm > 0 ? String(raw.jm).replace(".", ",") + "%" : "0%",
+    ja: raw.jm > 0 ? ((Math.pow(1 + raw.jm / 100, 12) - 1) * 100).toFixed(1).replace(".", ",") + "%" : "0%",
+    total: raw.total, pagas: raw.pagas, parcela: raw.parcela, dia: raw.dia, saldo: raw.saldo,
+    antecipa: raw.antecipa, sit: raw.sit, semJuros: !raw.jm
+  };
   var restantes = d.total - d.pagas;
-  var prog = Math.round(d.pagas / d.total * 100);
+  var prog = d.total ? Math.round(d.pagas / d.total * 100) : 0;
 
   document.getElementById("elTipo").textContent = "módulo 05 · " + d.tipo;
-  document.getElementById("elMark").textContent = d.mark;
+  document.getElementById("elMark").textContent = FOS.esc(d.mark);
   document.getElementById("elNome").textContent = d.n.toLowerCase();
   document.getElementById("elInst").textContent = d.inst + " · " + d.pagas + " de " + d.total + " parcelas pagas";
   var stEl = document.getElementById("elStatus");
   stEl.textContent = d.sit;
-  if (d.antecipa && !d.semJuros) stEl.className = "status alert";
+  if (d.sit === "atrasada") stEl.className = "status alert";
 
   document.getElementById("elMetrics").innerHTML = [
     ["saldo devedor", brl(d.saldo), true],
@@ -181,8 +186,7 @@
     return '<div class="row"><div class="rt"><b>' + r[0] + '</b></div><div class="rv"><div class="a" style="font-size:0.95rem">' + r[1] + '</div></div></div>';
   }).join("") + (d.nota ? '<p class="deadpan" style="margin-top:12px">' + d.nota + '</p>' : "");
 
-  var key = DEBTS[id] ? id : "financiamento";
-  document.getElementById("btnEditar").href = "nova-divida.html?id=" + key;
+  document.getElementById("btnEditar").href = "nova-divida.html?id=" + id;
   document.addEventListener("click", function (ev) {
     if (ev.target.closest("[data-action='excluir']")) {
       document.getElementById("delMsg").innerHTML = '<span class="confirm">excluir definitivamente? <button class="btn danger" data-action="excluir-sim" style="padding:6px 12px">excluir</button><button class="btn ghost" data-action="excluir-nao" style="padding:6px 12px">cancelar</button></span>';
@@ -190,7 +194,8 @@
     }
     if (ev.target.closest("[data-action='excluir-nao']")) { document.getElementById("delMsg").textContent = ""; return; }
     if (ev.target.closest("[data-action='excluir-sim']")) {
-      document.querySelector(".main .wrap").innerHTML = '<a href="dividas.html" class="backlink">← dívidas</a><div style="padding-top:40px"><div class="removed-note"><div style="flex:1"><b>' + d.n + ' removida.</b><div class="deadpan">No protótipo nada é persistido — a ação está pronta para integrar ao backend.</div></div><a class="btn ghost" href="dividas.html">voltar para dívidas</a></div></div>';
+      FOS.remove("debts", id);
+      location.href = "dividas.html";
       return;
     }
   });

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Finance OS — despesas categorizadas automaticamente, recorrências e aumentos incomuns.">
+<meta name="description" content="Finance OS — despesas categorizadas, recorrências e composição por categoria.">
 <title>finance os — despesas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -37,7 +37,7 @@
       <header class="page-head">
         <div class="eyebrow">módulo 04 · saídas</div>
         <h1>despesas.</h1>
-        <p class="lede">Cada movimentação é categorizada automaticamente e <em>a classificação aprende com as suas correções.</em> O sistema vigia assinaturas esquecidas, cobranças recorrentes e aumentos fora do padrão.</p>
+        <p class="lede">Cada movimentação é categorizada e <em>a classificação aprende com as suas correções.</em> Clique numa categoria para reclassificar.</p>
       </header>
 
       <div class="empty-state">
@@ -48,165 +48,135 @@
       </div>
 
       <section class="section">
-        <div class="metrics">
-          <div class="metric"><div class="k">total no mês</div><div class="v num">R$ 6.420</div><div class="foot">realizado até hoje</div></div>
-          <div class="metric accent"><div class="k">vs. média (3m)</div><div class="v num">+9%</div><div class="foot">puxado por restaurantes</div></div>
-          <div class="metric"><div class="k">fixas</div><div class="v num">R$ 3.178</div><div class="foot">moradia, assinaturas, saúde</div></div>
-          <div class="metric"><div class="k">variáveis</div><div class="v num">R$ 3.242</div><div class="foot">onde há margem de ajuste</div></div>
-        </div>
+        <div class="metrics" id="metrics"></div>
       </section>
 
-      <!-- categorias -->
       <section class="section">
-        <div class="section-title"><h2>por categoria</h2><span class="note">realizado · variação vs. média 3m</span></div>
+        <div class="section-title"><h2>por categoria</h2><span class="note">participação no total</span></div>
         <div class="table-scroll">
           <table class="table">
-            <thead><tr><th>categoria</th><th>classificação</th><th class="r">variação</th><th class="r">valor</th></tr></thead>
+            <thead><tr><th>categoria</th><th>classificação</th><th class="r">participação</th><th class="r">valor</th></tr></thead>
             <tbody id="catBody"></tbody>
           </table>
         </div>
       </section>
 
-      <!-- transações + reclassificar -->
       <section class="section">
         <div class="cols">
           <div>
-            <div class="section-title"><h2>movimentações recentes</h2><span class="note">categorizadas pela IA</span><span class="spacer"></span><a class="btn" href="novo-lancamento.html">+ novo lançamento</a></div>
+            <div class="section-title"><h2>movimentações</h2><span class="note" id="txNote"></span><span class="spacer"></span><a class="btn" href="novo-lancamento.html">+ novo lançamento</a></div>
             <div class="table-scroll">
               <table class="table">
                 <thead><tr><th>descrição</th><th>categoria</th><th class="r">valor</th><th></th></tr></thead>
                 <tbody id="txBody"></tbody>
               </table>
             </div>
-            <p class="deadpan" id="txMsg" style="margin-top:14px">Clique numa categoria para reclassificar — a IA incorpora a correção nas próximas vezes.</p>
+            <p class="deadpan" id="txMsg" style="margin-top:14px">Clique numa categoria para reclassificar — a mudança fica salva.</p>
           </div>
           <div>
-            <div class="section-title"><h2>categorias</h2><span class="note">16 padrão + personalizadas</span></div>
-            <div class="chips" id="catChips"></div>
-            <div class="field" style="margin-top:20px;max-width:260px">
-              <label for="newcat">nova categoria</label>
-              <input id="newcat" type="text" placeholder="ex.: hobby, doações">
-            </div>
-            <button class="btn ghost" data-action="addcat" style="margin-top:14px">+ adicionar categoria</button>
+            <div class="section-title"><h2>o que percebemos</h2><span class="note">a partir dos seus dados</span></div>
+            <div id="insights"></div>
           </div>
         </div>
       </section>
 
-      <!-- recorrências / assinaturas -->
-      <section class="section">
+      <section class="section" id="subSection">
         <div class="section-title"><h2>recorrências e assinaturas</h2><span class="note">cobranças que se repetem</span></div>
         <div class="rows" id="subRows"></div>
       </section>
 
-      <!-- vigilância IA -->
-      <section class="section">
-        <div class="section-title"><h2>o que percebemos</h2><span class="note">riscos e desvios</span></div>
-        <div class="cols even">
-          <div>
-            <div class="note-card"><span class="lab">esquecida</span><p>Assinatura de <b>streaming (R$ 55,90)</b> sem uso registrado há 3 meses. Cancelar devolve <b>R$ 671/ano</b>.</p></div>
-            <div class="note-card"><span class="lab">aumento</span><p><b>Restaurantes</b> em R$ 620 — 38% acima da média. Oito pedidos de delivery no mês.</p></div>
-          </div>
-          <div>
-            <div class="note-card"><span class="lab">nova</span><p>Cobrança recorrente nova detectada: <b>academia R$ 129</b>, primeira ocorrência neste mês.</p></div>
-            <div class="note-card"><span class="lab">duplicada</span><p>Possível cobrança <b>duplicada</b> de R$ 39,90 (app de música) em 12/11 e 13/11. Revisar.</p></div>
-          </div>
-        </div>
-      </section>
-
       <footer class="foot">
         <div class="mk"><svg class="orbital" width="18" height="18" viewBox="0 0 100 100" aria-hidden="true"><path class="arc" d="M76.54 25.68 A36 36 0 1 1 63.78 16.74" stroke-width="9"/><circle class="dot" cx="50" cy="50" r="12"/></svg><span class="serif" style="font-size:1rem">finance os</span></div>
-        Protótipo navegável · módulo 04 de 05. Dados fictícios em BRL.
+        Protótipo navegável · módulo 04 de 05. Os dados são seus e ficam salvos neste navegador.
       </footer>
     </div>
   </main>
 </div>
 
 <script src="app.js"></script>
+<script src="store.js"></script>
 <script>
 (function () {
   "use strict";
-  function brl(v) { return "R$ " + Math.round(v).toLocaleString("pt-BR"); }
-
-  var cats = [
-    { n: "moradia", k: "fixa", d: 0, v: 2400 },
-    { n: "supermercado", k: "variável", d: -4, v: 980 },
-    { n: "restaurantes", k: "variável", d: 38, v: 620, hot: true },
-    { n: "transporte", k: "variável", d: 6, v: 540 },
-    { n: "lazer", k: "variável", d: 12, v: 430 },
-    { n: "compras", k: "variável", d: -8, v: 380 },
-    { n: "saúde", k: "fixa", d: 0, v: 310 },
-    { n: "assinaturas", k: "fixa", d: 21, v: 189, hot: true },
-    { n: "outros", k: "variável", d: 2, v: 571 }
-  ];
-  var CAT_DETAIL = { restaurantes: 1, supermercado: 1, moradia: 1, assinaturas: 1, transporte: 1 };
-  document.getElementById("catBody").innerHTML = cats.map(function (c) {
-    var sign = c.d > 0 ? "+" : "";
-    var dv = c.d === 0 ? '<span class="quiet">estável</span>' : '<span class="' + (c.hot ? "terra" : "quiet") + ' num">' + sign + c.d + "%</span>";
-    var nameCell = CAT_DETAIL[c.n]
-      ? '<a class="name" href="categoria.html?id=' + c.n + '" style="border-bottom:1px solid var(--rule)">' + c.n + '</a>'
-      : '<span class="name">' + c.n + '</span>';
-    return '<tr><td>' + nameCell + '</td><td class="quiet">' + c.k + '</td><td class="r">' + dv + '</td><td class="r amt num">' + brl(c.v) + '</td></tr>';
-  }).join("");
-
-  var tx = [
-    { d: "iFood · Jardins", c: "restaurantes", v: 78 },
-    { d: "Posto Shell", c: "combustível", v: 210 },
-    { d: "Pão de Açúcar", c: "supermercado", v: 342 },
-    { d: "Netflix", c: "assinaturas", v: 55.9 },
-    { d: "Drogasil", c: "saúde", v: 64 },
-    { d: "Uber", c: "transporte", v: 29 }
-  ];
+  var brl = FOS.brl;
   var ALL = ["moradia", "alimentação", "supermercado", "restaurantes", "transporte", "combustível", "saúde", "academia", "assinaturas", "lazer", "viagens", "compras", "educação", "pets", "impostos", "outros"];
-  var confirmIdx = -1;
-  function renderTx() {
-    document.getElementById("txBody").innerHTML = tx.map(function (t, i) {
-      var act = confirmIdx === i
-        ? '<span class="confirm">excluir? <button class="btn danger" data-delsim="' + i + '" style="padding:4px 10px">sim</button><button class="btn ghost" data-delnao="1" style="padding:4px 10px">não</button></span>'
-        : '<span class="rowact"><a href="novo-lancamento.html">editar</a><button data-del="' + i + '">excluir</button></span>';
-      return '<tr><td class="name">' + t.d + '</td><td><button class="chip" data-tx="' + i + '" style="cursor:pointer">' + t.c + '</button></td><td class="r amt num">' + brl(t.v) + '</td><td class="r">' + act + '</td></tr>';
+  var CAT_DETAIL = { restaurantes: 1, supermercado: 1, moradia: 1, assinaturas: 1, transporte: 1 };
+
+  function despesas() { return FOS.list("transactions").filter(function (t) { return t.type !== "receita"; }); }
+
+  var has = despesas().length > 0;
+  FOS.applyEmptyUI(has);
+  if (!has) return;
+
+  var confirmId = null;
+
+  function render() {
+    var tx = despesas();
+    var total = tx.reduce(function (a, t) { return a + t.amount; }, 0);
+    var fixas = tx.filter(function (t) { return t.recurring; }).reduce(function (a, t) { return a + t.amount; }, 0);
+
+    // métricas
+    document.getElementById("metrics").innerHTML =
+      '<div class="metric"><div class="k">total no mês</div><div class="v num">' + brl(total) + '</div><div class="foot">realizado até hoje</div></div>' +
+      '<div class="metric"><div class="k">fixas</div><div class="v num">' + brl(fixas) + '</div><div class="foot">recorrentes</div></div>' +
+      '<div class="metric"><div class="k">variáveis</div><div class="v num">' + brl(total - fixas) + '</div><div class="foot">onde há margem</div></div>' +
+      '<div class="metric"><div class="k">lançamentos</div><div class="v num">' + tx.length + '</div><div class="foot">no mês</div></div>';
+
+    // categorias
+    var byCat = {};
+    tx.forEach(function (t) { byCat[t.category] = byCat[t.category] || { v: 0, rec: false }; byCat[t.category].v += t.amount; if (t.recurring) byCat[t.category].rec = true; });
+    var cats = Object.keys(byCat).map(function (k) { return { n: k, v: byCat[k].v, rec: byCat[k].rec }; }).sort(function (a, b) { return b.v - a.v; });
+    document.getElementById("catBody").innerHTML = cats.map(function (c) {
+      var part = total ? Math.round(c.v / total * 100) : 0;
+      var nameCell = CAT_DETAIL[c.n]
+        ? '<a class="name" href="categoria.html?id=' + encodeURIComponent(c.n) + '" style="border-bottom:1px solid var(--rule)">' + FOS.esc(c.n) + '</a>'
+        : '<span class="name">' + FOS.esc(c.n) + '</span>';
+      return '<tr><td>' + nameCell + '</td><td class="quiet">' + (c.rec ? "fixa" : "variável") + '</td><td class="r quiet num">' + part + '%</td><td class="r amt num">' + brl(c.v) + '</td></tr>';
+    }).join("");
+
+    // movimentações
+    document.getElementById("txNote").textContent = tx.length + (tx.length === 1 ? " lançamento" : " lançamentos");
+    document.getElementById("txBody").innerHTML = tx.map(function (t) {
+      var act = confirmId === t.id
+        ? '<span class="confirm">excluir? <button class="btn danger" data-delsim="' + t.id + '" style="padding:4px 10px">sim</button><button class="btn ghost" data-delnao="1" style="padding:4px 10px">não</button></span>'
+        : '<span class="rowact"><a href="novo-lancamento.html?id=' + t.id + '">editar</a><button data-del="' + t.id + '">excluir</button></span>';
+      return '<tr><td class="name">' + FOS.esc(t.desc) + '</td><td><button class="chip" data-tx="' + t.id + '" style="cursor:pointer">' + FOS.esc(t.category) + '</button></td><td class="r amt num">' + brl(t.amount) + '</td><td class="r">' + act + '</td></tr>';
+    }).join("");
+
+    // recorrências
+    var subs = tx.filter(function (t) { return t.recurring; });
+    if (subs.length) {
+      document.getElementById("subSection").hidden = false;
+      document.getElementById("subRows").innerHTML = subs.map(function (s) {
+        return '<div class="row"><span class="mark">' + FOS.esc(s.desc.slice(0, 2).toLowerCase()) + '</span>' +
+          '<div class="rt"><b>' + FOS.esc(s.desc) + '</b><span>' + FOS.esc(s.category) + '</span></div>' +
+          '<div class="rv"><div class="a num">' + brl(s.amount) + '</div><div class="b">mensal</div></div></div>';
+      }).join("");
+    } else { document.getElementById("subSection").hidden = true; }
+
+    // insights computados
+    var ins = [];
+    if (cats.length) ins.push(['categoria', '<b>' + FOS.esc(cats[0].n) + '</b> é seu maior gasto: ' + brl(cats[0].v) + ' (' + Math.round(cats[0].v / total * 100) + '% das despesas).']);
+    if (subs.length) ins.push(['recorrentes', subs.length + ' cobranças recorrentes somam <b>' + brl(subs.reduce(function (a, s) { return a + s.amount; }, 0)) + '/mês</b>.']);
+    var maior = tx.slice().sort(function (a, b) { return b.amount - a.amount; })[0];
+    if (maior) ins.push(['maior lançamento', '<b>' + FOS.esc(maior.desc) + '</b> — ' + brl(maior.amount) + '.']);
+    document.getElementById("insights").innerHTML = ins.map(function (n) {
+      return '<div class="note-card"><span class="lab">' + n[0] + '</span><p>' + n[1] + '</p></div>';
     }).join("");
   }
-  renderTx();
+  render();
 
-  document.getElementById("catChips").innerHTML = ALL.map(function (c) {
-    return '<span class="chip" data-on="' + (["restaurantes", "assinaturas"].indexOf(c) >= 0 ? "true" : "false") + '">' + c + '</span>';
-  }).join("");
-
-  var subs = [
-    { n: "Aluguel", p: "todo dia 05", v: 2400, tag: "essencial" },
-    { n: "Netflix", p: "todo dia 12", v: 55.9, tag: "sem uso há 3m" },
-    { n: "Spotify", p: "todo dia 13", v: 21.9, tag: "ativo" },
-    { n: "Academia", p: "todo dia 10", v: 129, tag: "nova" },
-    { n: "iCloud", p: "todo dia 02", v: 12.9, tag: "ativo" }
-  ];
-  document.getElementById("subRows").innerHTML = subs.map(function (s) {
-    var alert = (s.tag === "sem uso há 3m" || s.tag === "nova");
-    return '<div class="row"><span class="mark">' + s.n.slice(0, 2).toLowerCase() + '</span>' +
-      '<div class="rt"><b>' + s.n + '</b><span>' + s.p + '</span></div>' +
-      '<div class="rv"><div class="a num">' + brl(s.v) + '</div><div class="b ' + (alert ? "terra" : "") + '">' + s.tag + '</div></div></div>';
-  }).join("");
-
-  // interações
   document.addEventListener("click", function (ev) {
     var del = ev.target.closest("[data-del]");
-    if (del) { confirmIdx = +del.getAttribute("data-del"); renderTx(); return; }
-    if (ev.target.closest("[data-delnao]")) { confirmIdx = -1; renderTx(); return; }
+    if (del) { confirmId = del.getAttribute("data-del"); render(); return; }
+    if (ev.target.closest("[data-delnao]")) { confirmId = null; render(); return; }
     var ds = ev.target.closest("[data-delsim]");
-    if (ds) { var di = +ds.getAttribute("data-delsim"); var rem = tx[di]; tx.splice(di, 1); confirmIdx = -1; renderTx(); document.getElementById("txMsg").textContent = '"' + rem.d + '" removido. No protótipo nada é persistido.'; return; }
+    if (ds) { var id = ds.getAttribute("data-delsim"); var rec = FOS.get("transactions", id); FOS.remove("transactions", id); confirmId = null; render(); document.getElementById("txMsg").textContent = '"' + (rec ? rec.desc : "lançamento") + '" removido.'; return; }
     var chip = ev.target.closest("[data-tx]");
     if (chip) {
-      var i = +chip.getAttribute("data-tx");
-      var cur = ALL.indexOf(tx[i].c);
-      tx[i].c = ALL[(cur + 1) % ALL.length];
-      renderTx();
-      document.getElementById("txMsg").textContent = 'Reclassificado para "' + tx[i].c + '". A IA passa a sugerir essa categoria para lançamentos parecidos.';
-    }
-    if (ev.target.closest("[data-action='addcat']")) {
-      var val = document.getElementById("newcat").value.trim().toLowerCase();
-      if (val) {
-        document.getElementById("catChips").insertAdjacentHTML("beforeend", '<span class="chip" data-on="true">' + val + '</span>');
-        document.getElementById("newcat").value = "";
-      }
+      var tid = chip.getAttribute("data-tx");
+      var t = FOS.get("transactions", tid);
+      if (t) { var cur = ALL.indexOf(t.category); var next = ALL[(cur + 1) % ALL.length]; FOS.update("transactions", tid, { category: next }); render(); document.getElementById("txMsg").textContent = 'Reclassificado para "' + next + '". A mudança ficou salva.'; }
     }
   });
 })();

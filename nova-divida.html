@@ -105,7 +105,7 @@
               <div class="metric"><div class="k">parcelas restantes</div><div class="v sm num" id="pvRest">0</div></div>
               <div class="metric"><div class="k">juros mensal</div><div class="v sm num" id="pvJm">—</div></div>
             </div>
-            <p class="deadpan" style="margin-top:14px">Protótipo: ao salvar, a dívida entraria na lista e no comprometimento do mês. Nada é persistido ainda.</p>
+            <p class="deadpan" style="margin-top:14px">Ao salvar, a dívida entra na lista e no comprometimento do mês — e fica salva neste navegador.</p>
           </aside>
         </div>
       </section>
@@ -119,6 +119,7 @@
 </div>
 
 <script src="app.js"></script>
+<script src="store.js"></script>
 <script>
 (function () {
   "use strict";
@@ -127,23 +128,16 @@
   function brl(v) { return "R$ " + Math.round(v).toLocaleString("pt-BR"); }
   var antecipa = true;
 
-  // modo edição: abre pré-preenchido via ?id=
-  var DEBTS = {
-    financiamento: { n: "Financiamento de veículo", tipo: "financiamento", inst: "Banco Itaú", contratado: 52000, original: 48000, jm: "1,42", total: 60, pagas: 28, parcela: 1180, dia: 10, saldo: 34200, antecipa: true, sit: "ativa" },
-    emprestimo: { n: "Empréstimo pessoal", tipo: "empréstimo", inst: "Nubank", contratado: 15000, original: 15000, jm: "2,19", total: 24, pagas: 14, parcela: 680, dia: 15, saldo: 8100, antecipa: true, sit: "ativa" },
-    consorcio: { n: "Consórcio imóvel", tipo: "consórcio", inst: "Porto", contratado: 120000, original: 120000, jm: "", total: 180, pagas: 54, parcela: 840, dia: 8, saldo: 105840, antecipa: false, sit: "ativa" },
-    reforma: { n: "Reforma (CDC)", tipo: "empréstimo", inst: "Inter", contratado: 7000, original: 7000, jm: "1,89", total: 18, pagas: 9, parcela: 390, dia: 20, saldo: 3510, antecipa: true, sit: "ativa" },
-    notebook: { n: "Notebook parcelado", tipo: "parcelado", inst: "Cartão Itaú", contratado: 4200, original: 4200, jm: "0", total: 10, pagas: 6, parcela: 420, dia: 5, saldo: 1680, antecipa: true, sit: "ativa" }
-  };
+  // modo edição: abre pré-preenchido via ?id= (lê do store)
   function fmtN(v) { return v ? v.toLocaleString("pt-BR") : ""; }
   var editId = new URLSearchParams(location.search).get("id");
-  var editing = editId && DEBTS[editId];
+  var editing = editId ? FOS.get("debts", editId) : null;
   if (editing) {
-    var ed = DEBTS[editId];
-    function sv(id, v) { document.getElementById(id).value = v; }
-    sv("f-nome", ed.n); sv("f-inst", ed.inst); sv("f-tipo", ed.tipo);
+    var ed = editing;
+    function sv(id, v) { document.getElementById(id).value = (v == null ? "" : v); }
+    sv("f-nome", ed.name); sv("f-inst", ed.inst); sv("f-tipo", ed.type);
     sv("f-contratado", fmtN(ed.contratado)); sv("f-original", fmtN(ed.original));
-    sv("f-jm", ed.jm); sv("f-total", ed.total); sv("f-pagas", ed.pagas);
+    sv("f-jm", ed.jm ? String(ed.jm).replace(".", ",") : ""); sv("f-total", ed.total); sv("f-pagas", ed.pagas);
     sv("f-parcela", fmtN(ed.parcela)); sv("f-venc", ed.dia); sv("f-saldo", fmtN(ed.saldo)); sv("f-sit", ed.sit);
     antecipa = ed.antecipa;
     Array.prototype.forEach.call(document.querySelectorAll("[data-toggle='antecipa']"), function (c) {
@@ -151,7 +145,7 @@
     });
     document.getElementById("eyebrow").textContent = "módulo 05 · edição";
     document.getElementById("title").textContent = "editar dívida.";
-    document.getElementById("lede").innerHTML = "Ajuste os dados de <em>" + ed.n.toLowerCase() + "</em>. As alterações refletem no comprometimento e na projeção.";
+    document.getElementById("lede").innerHTML = "Ajuste os dados de <em>" + FOS.esc(ed.name.toLowerCase()) + "</em>. As alterações refletem no comprometimento e na projeção.";
     document.getElementById("btnSalvar").textContent = "salvar alterações";
     document.getElementById("btnExcluir").hidden = false;
     document.title = "finance os — editar dívida";
@@ -205,10 +199,17 @@
       var nome = val("f-nome");
       var msg = document.getElementById("msg");
       if (!nome) { msg.textContent = "Informe ao menos o nome da dívida."; msg.classList.add("terra"); return; }
-      msg.classList.remove("terra");
-      msg.textContent = editing
-        ? 'Alterações em "' + nome + '" salvas. No protótipo nada é persistido.'
-        : '"' + nome + '" seria registrada. No protótipo nada é persistido — os campos ficam prontos para integrar ao backend.';
+      var rec = {
+        name: nome, inst: val("f-inst"), type: val("f-tipo"),
+        contratado: num("f-contratado"), original: num("f-original") || num("f-contratado"),
+        jm: parseFloat((val("f-jm") || "0").replace(",", ".")) || 0,
+        total: Math.round(num("f-total")), pagas: Math.round(num("f-pagas")),
+        parcela: num("f-parcela"), dia: Math.round(num("f-venc")) || 1,
+        saldo: num("f-saldo"), antecipa: antecipa, sit: val("f-sit"),
+        mark: (val("f-inst") || nome).slice(0, 2)
+      };
+      if (editing) FOS.update("debts", editId, rec); else FOS.add("debts", rec);
+      location.href = "dividas.html";
       return;
     }
     if (ev.target.closest("[data-action='excluir']")) {
@@ -217,7 +218,8 @@
     }
     if (ev.target.closest("[data-action='excluir-nao']")) { document.getElementById("msg").textContent = ""; return; }
     if (ev.target.closest("[data-action='excluir-sim']")) {
-      document.querySelector(".section").innerHTML = '<div class="removed-note"><div style="flex:1"><b>Dívida removida.</b><div class="deadpan">No protótipo nada é persistido — a ação está pronta para integrar ao backend.</div></div><a class="btn ghost" href="dividas.html">voltar para dívidas</a></div>';
+      if (editing) FOS.remove("debts", editId);
+      location.href = "dividas.html";
       return;
     }
   });

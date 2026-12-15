@@ -52,11 +52,17 @@ Formulário completo + prévia ao vivo do que está sendo criado. Abrem pelos bo
 - **Editar:** as telas de cadastro abrem em modo edição via `?id=` (título "editar", campos pré-preenchidos, botão "salvar alterações"). Links "editar" nos detalhes de dívida/receita e na lista de dívidas.
 - **Excluir:** ação com confirmação em duas etapas (sem diálogo nativo) nas telas de detalhe (dívida e receita, com estado "removida") e inline nas movimentações de despesas.
 
-### Começa limpo (sem dados de exemplo)
+### Funcional: os dados são seus e persistem
 
-Por padrão o app **abre limpo**, sem dados fictícios: cada módulo mostra um estado vazio que indica **onde inserir os dados** (conectar conta, informar renda, cadastrar dívida, novo lançamento). No dashboard, os passos são links diretos para cada ponto de entrada.
+O app é **funcional** — não tem mais dados fixos. Tudo passa por uma camada de dados (`store.js`) que guarda em `localStorage`:
 
-O alternador na barra lateral troca entre **"ver dados de exemplo"** e **"limpar dados"**, persistido em localStorage — útil para demonstrar o produto preenchido e voltar ao estado limpo.
+- **Cadastrar / editar / excluir** receitas, despesas, dívidas e contas grava de verdade; as listas e o dashboard se montam a partir do que você inseriu.
+- O **dashboard calcula** saldo, renda, comprometido, saúde, as 5 perguntas, categorias e a sobra a partir dos seus registros.
+- Por padrão o app **abre limpo**: cada módulo mostra um estado vazio indicando **onde inserir os dados**. No dashboard, os passos são links diretos para cada ponto de entrada.
+- O **onboarding** grava suas escolhas (contas, renda, meta) no store ao concluir.
+- O alternador na barra lateral troca entre **"ver dados de exemplo"** (semeia um conjunto completo) e **"limpar dados"** (zera tudo).
+
+> Persistência é local ao navegador (sem backend). Em um produto real, esta camada seria trocada por API + banco.
 
 ## Identidade (Pragma)
 
@@ -66,7 +72,7 @@ O alternador na barra lateral troca entre **"ver dados de exemplo"** e **"limpar
 
 ## Stack
 
-Site estático multipágina — HTML, CSS (`styles.css`) e JavaScript puro (`app.js` + script por página), sem build. Fontes via Google Fonts.
+Site estático multipágina — HTML, CSS (`styles.css`) e JavaScript puro, sem build. Camada de dados em `store.js` (CRUD + derivados + persistência em localStorage); `app.js` cuida de tema e menu; cada página tem seu script. Fontes via Google Fonts.
 
 ## Rodar localmente
 
