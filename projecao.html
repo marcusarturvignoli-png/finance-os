@@ -98,11 +98,13 @@
   if (!has) return;
 
   var saldo0 = d.accounts.reduce(function (a, x) { return a + (x.balance || 0); }, 0);
+  var mrr = (d.clients || []).reduce(function (a, c) { return a + (c.mensalidade || 0); }, 0);
   var rendaRec = d.incomes.reduce(function (a, i) {
+    if (i.type === "cliente") return a; // clientes entram pelo MRR da carteira, sem duplicar as receitas já lançadas
     if (i.recurrence === "variavel") return a + i.amount * 0.78;
     if (i.recurrence === "mensal") return a + i.amount;
     return a;
-  }, 0);
+  }, 0) + mrr;
   var despesasList = d.transactions.filter(function (t) { return t.type !== "receita"; });
   var fixos = despesasList.filter(function (t) { return t.recurring; }).reduce(function (a, t) { return a + t.amount; }, 0);
   var gastoAtual = despesasList.filter(function (t) { return !t.recurring; }).reduce(function (a, t) { return a + t.amount; }, 0);
@@ -116,7 +118,7 @@
   // ponto de partida
   document.getElementById("snapshot").innerHTML =
     '<div class="metric"><div class="k">saldo em contas</div><div class="v sm num">' + brl(saldo0) + '</div><div class="foot">ponto de partida</div></div>' +
-    '<div class="metric"><div class="k">renda recorrente</div><div class="v sm num">' + brl(rendaRec) + '</div><div class="foot">variável no conservador</div></div>' +
+    '<div class="metric"><div class="k">renda recorrente</div><div class="v sm num">' + brl(rendaRec) + '</div><div class="foot">' + (mrr > 0 ? 'inclui ' + brl(mrr) + ' de clientes' : 'variável no conservador') + '</div></div>' +
     '<div class="metric"><div class="k">fixos + parcelas (mês 1)</div><div class="v sm num">' + brl(fixos + debtParc(1)) + '</div><div class="foot">' + brl(fixos) + ' fixos · ' + brl(debtParc(1)) + ' dívidas</div></div>' +
     '<div class="metric"><div class="k">gasto variável atual</div><div class="v sm num">' + brl(gastoAtual) + '</div><div class="foot">fora dos fixos</div></div>';
 
