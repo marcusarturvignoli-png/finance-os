@@ -395,6 +395,9 @@ h1, h2, h3, h4 {
 .empty-steps { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--rule); width: 100%; max-width: 440px; }
 .empty-steps li { display: flex; gap: 14px; align-items: baseline; padding: 13px 0; border-bottom: 1px solid var(--rule-soft); font-size: 0.95rem; }
 .empty-steps li span { font-family: var(--serif); color: var(--terra); width: 22px; flex: none; }
+.empty-steps a { border-bottom: 1px solid var(--rule); }
+.empty-steps a:hover { color: var(--terra); border-bottom-color: var(--terra); }
+.empty-steps .fainter { border: 0; }
 body[data-empty="true"] .wrap:has(.empty-state) .section { display: none; }
 body[data-empty="true"] .wrap:has(.empty-state) .empty-state { display: flex; }
 

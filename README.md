@@ -52,9 +52,11 @@ Formulário completo + prévia ao vivo do que está sendo criado. Abrem pelos bo
 - **Editar:** as telas de cadastro abrem em modo edição via `?id=` (título "editar", campos pré-preenchidos, botão "salvar alterações"). Links "editar" nos detalhes de dívida/receita e na lista de dívidas.
 - **Excluir:** ação com confirmação em duas etapas (sem diálogo nativo) nas telas de detalhe (dívida e receita, com estado "removida") e inline nas movimentações de despesas.
 
-### Modo vazio (primeiro uso)
+### Começa limpo (sem dados de exemplo)
 
-Cada módulo tem um **estado vazio** desenhado (sem dados), com ícone, mensagem e CTA. O alternador **"modo vazio / com dados"** na barra lateral troca entre os dois e persiste entre as telas (localStorage), para demonstrar o primeiro acesso.
+Por padrão o app **abre limpo**, sem dados fictícios: cada módulo mostra um estado vazio que indica **onde inserir os dados** (conectar conta, informar renda, cadastrar dívida, novo lançamento). No dashboard, os passos são links diretos para cada ponto de entrada.
+
+O alternador na barra lateral troca entre **"ver dados de exemplo"** e **"limpar dados"**, persistido em localStorage — útil para demonstrar o produto preenchido e voltar ao estado limpo.
 
 ## Identidade (Pragma)
 

@@ -39,13 +39,14 @@
   }
   updateToggleLabels();
 
-  // — modo vazio (primeiro uso) —
-  function emptyOn() { try { return localStorage.getItem("fos-empty") === "1"; } catch (e) { return false; } }
+  // — dados limpos por padrão; exemplo é opt-in —
+  // Sem preferência salva, o app abre LIMPO (data-empty=true), mostrando onde inserir os dados.
+  function emptyOn() { try { return localStorage.getItem("fos-empty") !== "0"; } catch (e) { return true; } }
   function applyEmpty() {
     var on = emptyOn();
     if (document.body) document.body.setAttribute("data-empty", on ? "true" : "false");
     Array.prototype.forEach.call(document.querySelectorAll("[data-action='toggle-empty']"), function (b) {
-      b.textContent = on ? "com dados" : "modo vazio";
+      b.textContent = on ? "ver dados de exemplo" : "limpar dados";
     });
   }
   applyEmpty();
