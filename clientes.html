@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
 <link rel="stylesheet" href="styles.css">
+<style>body[data-empty="true"] .wrap:has(.empty-state) .section.keep { display: block; }</style>
 </head>
 <body>
 <div class="app">
@@ -48,18 +49,18 @@
       </section>
 
       <section class="section">
+        <div class="section-title"><h2>carteira</h2><span class="note" id="carteiraNote"></span></div>
+        <div class="table-scroll">
+          <table class="table">
+            <thead><tr><th>cliente</th><th>mensalidade</th><th>vence</th><th>situação</th><th class="r">ação</th></tr></thead>
+            <tbody id="clientBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section keep" id="formCol">
         <div class="cols">
           <div>
-            <div class="section-title"><h2>carteira</h2><span class="note" id="carteiraNote"></span></div>
-            <div class="table-scroll">
-              <table class="table">
-                <thead><tr><th>cliente</th><th>mensalidade</th><th>vence</th><th>situação</th><th class="r">ação</th></tr></thead>
-                <tbody id="clientBody"></tbody>
-              </table>
-            </div>
-            <p class="deadpan" id="msg" style="margin-top:14px"></p>
-          </div>
-          <div id="formCol">
             <div class="section-title"><h2 id="formTitle">novo cliente</h2></div>
             <form id="form" onsubmit="return false">
               <div class="field" style="margin-bottom:16px"><label for="f-nome">nome do cliente</label><input id="f-nome" type="text" placeholder="ex.: Clínica Sorriso"></div>
@@ -70,8 +71,9 @@
                 <button class="btn ghost" data-action="cancelar" id="btnCancelar" hidden>cancelar</button>
               </div>
             </form>
-            <p class="pull" style="margin-top:24px">cliente atrasado é dinheiro seu parado. aqui ele não some de vista.</p>
+            <p class="deadpan" id="msg" style="margin-top:14px"></p>
           </div>
+          <div><p class="pull" style="margin-top:40px">cliente atrasado é dinheiro seu parado. aqui ele não some de vista.</p></div>
         </div>
       </section>
 
