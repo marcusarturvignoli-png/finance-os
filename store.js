@@ -15,7 +15,7 @@
   };
   var LIB = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js";
   var AUTH_STORAGE = "sb-" + CFG.ref + "-auth-token";
-  var COLLS = ["accounts", "incomes", "transactions", "debts"];
+  var COLLS = ["accounts", "incomes", "transactions", "debts", "clients"];
 
   // ---- sessão (leitura síncrona do token guardado pelo supabase-js) ----
   function rawSession() {
@@ -57,7 +57,7 @@
   }
 
   // ---- dados ----
-  function emptyData() { return { accounts: [], incomes: [], transactions: [], debts: [], settings: {}, _settingsId: null }; }
+  function emptyData() { return { accounts: [], incomes: [], transactions: [], debts: [], clients: [], settings: {}, _settingsId: null }; }
   function load() {
     try {
       var raw = localStorage.getItem(KEY);

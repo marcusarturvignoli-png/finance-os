@@ -7,7 +7,7 @@ create extension if not exists pgcrypto;
 create table if not exists public.fos_items (
   id         uuid primary key default gen_random_uuid(),
   user_id    uuid not null default auth.uid() references auth.users (id) on delete cascade,
-  kind       text not null check (kind in ('accounts','incomes','transactions','debts','settings')),
+  kind       text not null check (kind in ('accounts','incomes','transactions','debts','settings','clients')),
   data       jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -47,3 +47,8 @@ begin
     alter publication supabase_realtime add table public.fos_items;
   end if;
 end $$;
+
+-- Se a tabela já existia, atualize a restrição de "kind" para aceitar 'clients'.
+alter table public.fos_items drop constraint if exists fos_items_kind_check;
+alter table public.fos_items add constraint fos_items_kind_check
+  check (kind in ('accounts','incomes','transactions','debts','settings','clients'));

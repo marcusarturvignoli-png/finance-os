@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Finance OS — clientes da agência: mensalidades, vencimentos, atrasados e recebimentos.">
+<title>finance os — clientes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="orbital" width="32" height="32" viewBox="0 0 100 100" aria-hidden="true"><path class="arc" d="M76.54 25.68 A36 36 0 1 1 63.78 16.74" stroke-width="9"/><circle class="dot" cx="50" cy="50" r="12"/></svg>
+      <div><span class="wordmark">finance os</span><span class="sub">by pragma</span></div>
+    </div>
+    <nav class="nav" data-open="false">
+      <a href="index.html">dashboard</a><a href="projecao.html">projeção</a><a href="clientes.html" aria-current="page">clientes</a><a href="receitas.html">receitas</a><a href="despesas.html">despesas</a><a href="dividas.html">dívidas</a><a href="conexoes.html">conexões</a>
+    </nav>
+    <button class="menu-btn" data-action="toggle-menu">menu</button>
+    <div class="side-foot">
+      <div class="person"><span class="ava">MV</span><div><b>Marcus V.</b><span>conta pessoal</span></div></div>
+      <button class="theme-toggle" data-action="toggle-theme">modo escuro</button>
+      <button class="theme-toggle" data-action="toggle-empty">ver dados de exemplo</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="wrap">
+      <header class="page-head">
+        <div class="eyebrow">agência · recebimentos</div>
+        <h1>clientes.</h1>
+        <p class="lede">Quanto cada cliente paga, quando vence e <em>quem está atrasado</em> — para você saber na hora quanto tem a receber e quanto pode cobrar.</p>
+      </header>
+
+      <div class="empty-state">
+        <svg class="orbital ico" width="40" height="40" viewBox="0 0 100 100" aria-hidden="true"><path class="arc" d="M76.54 25.68 A36 36 0 1 1 63.78 16.74" stroke-width="9"/><circle class="dot" cx="50" cy="50" r="12"/></svg>
+        <h2>nenhum cliente cadastrado.</h2>
+        <p>Cadastre seus clientes com a mensalidade e o dia de vencimento — o app acompanha recebimentos e atrasos.</p>
+        <div class="actions"><button class="btn terra" data-action="focus-form">+ novo cliente</button></div>
+      </div>
+
+      <section class="section">
+        <div class="metrics" id="metrics"></div>
+      </section>
+
+      <section class="section">
+        <div class="cols">
+          <div>
+            <div class="section-title"><h2>carteira</h2><span class="note" id="carteiraNote"></span></div>
+            <div class="table-scroll">
+              <table class="table">
+                <thead><tr><th>cliente</th><th>mensalidade</th><th>vence</th><th>situação</th><th class="r">ação</th></tr></thead>
+                <tbody id="clientBody"></tbody>
+              </table>
+            </div>
+            <p class="deadpan" id="msg" style="margin-top:14px"></p>
+          </div>
+          <div id="formCol">
+            <div class="section-title"><h2 id="formTitle">novo cliente</h2></div>
+            <form id="form" onsubmit="return false">
+              <div class="field" style="margin-bottom:16px"><label for="f-nome">nome do cliente</label><input id="f-nome" type="text" placeholder="ex.: Clínica Sorriso"></div>
+              <div class="field" style="margin-bottom:16px"><label for="f-valor">mensalidade (R$)</label><input id="f-valor" type="text" inputmode="decimal" placeholder="0,00"></div>
+              <div class="field" style="margin-bottom:16px"><label for="f-dia">dia de vencimento</label><input id="f-dia" type="text" inputmode="numeric" placeholder="ex.: 10"></div>
+              <div class="actionbar">
+                <button class="btn terra" data-action="salvar" id="btnSalvar">salvar cliente</button>
+                <button class="btn ghost" data-action="cancelar" id="btnCancelar" hidden>cancelar</button>
+              </div>
+            </form>
+            <p class="pull" style="margin-top:24px">cliente atrasado é dinheiro seu parado. aqui ele não some de vista.</p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="foot">
+        <div class="mk"><svg class="orbital" width="18" height="18" viewBox="0 0 100 100" aria-hidden="true"><path class="arc" d="M76.54 25.68 A36 36 0 1 1 63.78 16.74" stroke-width="9"/><circle class="dot" cx="50" cy="50" r="12"/></svg><span class="serif" style="font-size:1rem">finance os</span></div>
+        Protótipo navegável · clientes da agência. Seus dados ficam salvos e sincronizados.
+      </footer>
+    </div>
+  </main>
+</div>
+
+<script src="app.js"></script>
+<script src="store.js"></script>
+<script>
+(function () {
+  "use strict";
+  var brl = FOS.brl;
+  function num(id) { var v = (document.getElementById(id).value || "").replace(/\./g, "").replace(",", "."); var n = parseFloat(v); return isNaN(n) ? 0 : n; }
+  function val(id) { return (document.getElementById(id).value || "").trim(); }
+
+  var now = new Date();
+  var YM = now.getFullYear() + "-" + ("0" + (now.getMonth() + 1)).slice(-2);
+  var today = now.getDate();
+  var editingId = null;
+  var confirmId = null;
+
+  function statusOf(c) {
+    if (c.paidMonth === YM) return { k: "pago", label: "recebido este mês", cls: "ok" };
+    if (today > (c.dia || 31)) return { k: "atrasado", label: "atrasado há " + (today - c.dia) + (today - c.dia === 1 ? " dia" : " dias"), cls: "alert" };
+    return { k: "a vencer", label: "vence dia " + c.dia, cls: "" };
+  }
+
+  function render() {
+    var clients = FOS.list("clients");
+    FOS.applyEmptyUI(clients.length > 0);
+
+    var mrr = clients.reduce(function (a, c) { return a + (c.mensalidade || 0); }, 0);
+    var recebido = clients.filter(function (c) { return c.paidMonth === YM; }).reduce(function (a, c) { return a + c.mensalidade; }, 0);
+    var atrasados = clients.filter(function (c) { return statusOf(c).k === "atrasado"; });
+    var atrasadoTotal = atrasados.reduce(function (a, c) { return a + c.mensalidade; }, 0);
+
+    document.getElementById("metrics").innerHTML =
+      '<div class="metric"><div class="k">receita recorrente</div><div class="v num">' + brl(mrr) + '</div><div class="foot">' + clients.length + (clients.length === 1 ? " cliente" : " clientes") + '</div></div>' +
+      '<div class="metric"><div class="k">recebido no mês</div><div class="v num">' + brl(recebido) + '</div><div class="foot">' + (mrr ? Math.round(recebido / mrr * 100) : 0) + '% da carteira</div></div>' +
+      '<div class="metric"><div class="k">a receber</div><div class="v num">' + brl(mrr - recebido) + '</div><div class="foot">ainda não pago no mês</div></div>' +
+      '<div class="metric accent"><div class="k">atrasado · pode cobrar</div><div class="v num">' + brl(atrasadoTotal) + '</div><div class="foot">' + atrasados.length + (atrasados.length === 1 ? " cliente vencido" : " clientes vencidos") + '</div></div>';
+
+    document.getElementById("carteiraNote").textContent = clients.length + (clients.length === 1 ? " cliente" : " clientes");
+    var ordered = clients.slice().sort(function (a, b) {
+      var ra = statusOf(a).k === "atrasado" ? 0 : statusOf(a).k === "a vencer" ? 1 : 2;
+      var rb = statusOf(b).k === "atrasado" ? 0 : statusOf(b).k === "a vencer" ? 1 : 2;
+      return ra - rb;
+    });
+    document.getElementById("clientBody").innerHTML = ordered.length ? ordered.map(function (c) {
+      var s = statusOf(c);
+      var act;
+      if (confirmId === c.id) {
+        act = '<span class="confirm">excluir? <button class="btn danger" data-delsim="' + c.id + '" style="padding:4px 10px">sim</button><button class="btn ghost" data-delnao="1" style="padding:4px 10px">não</button></span>';
+      } else if (s.k === "pago") {
+        act = '<span class="rowact"><a data-edit="' + c.id + '" style="cursor:pointer">editar</a><button data-del="' + c.id + '">excluir</button></span>';
+      } else {
+        act = '<button class="btn" data-receb="' + c.id + '" style="padding:6px 12px;font-size:0.74rem">marcar recebido</button>' +
+          '<span class="rowact"><a data-edit="' + c.id + '" style="cursor:pointer">editar</a><button data-del="' + c.id + '">excluir</button></span>';
+      }
+      return '<tr><td class="name">' + FOS.esc(c.name) + '</td>' +
+        '<td class="amt num">' + brl(c.mensalidade) + '</td>' +
+        '<td class="num quiet">dia ' + c.dia + '</td>' +
+        '<td><span class="status ' + s.cls + '">' + s.label + '</span></td>' +
+        '<td class="r">' + act + '</td></tr>';
+    }).join("") : '<tr><td colspan="5" class="deadpan" style="padding:14px">Nenhum cliente ainda. Cadastre ao lado.</td></tr>';
+  }
+
+  function resetForm() {
+    editingId = null;
+    document.getElementById("f-nome").value = "";
+    document.getElementById("f-valor").value = "";
+    document.getElementById("f-dia").value = "";
+    document.getElementById("formTitle").textContent = "novo cliente";
+    document.getElementById("btnSalvar").textContent = "salvar cliente";
+    document.getElementById("btnCancelar").hidden = true;
+  }
+
+  render();
+
+  document.addEventListener("click", function (ev) {
+    if (ev.target.closest("[data-action='focus-form']")) { document.getElementById("f-nome").focus(); document.getElementById("f-nome").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+
+    if (ev.target.closest("[data-action='salvar']")) {
+      var nome = val("f-nome"), mens = num("f-valor"), dia = Math.round(num("f-dia")) || 1;
+      var msg = document.getElementById("msg");
+      if (!nome) { msg.textContent = "Informe o nome do cliente."; msg.classList.add("terra"); return; }
+      msg.classList.remove("terra");
+      if (editingId) { FOS.update("clients", editingId, { name: nome, mensalidade: mens, dia: dia }); msg.textContent = '"' + nome + '" atualizado.'; }
+      else { FOS.add("clients", { name: nome, mensalidade: mens, dia: dia, paidMonth: null, scopo: "empresa" }); msg.textContent = '"' + nome + '" cadastrado.'; }
+      resetForm(); render(); return;
+    }
+    if (ev.target.closest("[data-action='cancelar']")) { resetForm(); return; }
+
+    var ed = ev.target.closest("[data-edit]");
+    if (ed) {
+      var c = FOS.get("clients", ed.getAttribute("data-edit"));
+      if (c) {
+        editingId = c.id;
+        document.getElementById("f-nome").value = c.name;
+        document.getElementById("f-valor").value = (c.mensalidade || 0).toLocaleString("pt-BR");
+        document.getElementById("f-dia").value = c.dia;
+        document.getElementById("formTitle").textContent = "editar cliente";
+        document.getElementById("btnSalvar").textContent = "salvar alterações";
+        document.getElementById("btnCancelar").hidden = false;
+        document.getElementById("formCol").scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      return;
+    }
+
+    var rb = ev.target.closest("[data-receb]");
+    if (rb) {
+      var cid = rb.getAttribute("data-receb");
+      var cl = FOS.get("clients", cid);
+      if (cl && cl.paidMonth !== YM) {
+        FOS.update("clients", cid, { paidMonth: YM });
+        FOS.add("incomes", { source: cl.name, type: "cliente", recurrence: "mensal", amount: cl.mensalidade, date: "dia " + cl.dia, received: true, scopo: "empresa" });
+        document.getElementById("msg").textContent = 'Recebimento de "' + cl.name + '" registrado e lançado nas receitas.';
+        document.getElementById("msg").classList.remove("terra");
+      }
+      render(); return;
+    }
+
+    var del = ev.target.closest("[data-del]");
+    if (del) { confirmId = del.getAttribute("data-del"); render(); return; }
+    if (ev.target.closest("[data-delnao]")) { confirmId = null; render(); return; }
+    var ds = ev.target.closest("[data-delsim]");
+    if (ds) { FOS.remove("clients", ds.getAttribute("data-delsim")); confirmId = null; if (editingId === ds.getAttribute("data-delsim")) resetForm(); render(); return; }
+  });
+})();
+</script>
+</body>
+</html>
