@@ -78,6 +78,14 @@
               </div>
             </div>
 
+            <div style="margin-top:24px">
+              <div class="eyebrow" style="margin-bottom:10px">de quem é esse dinheiro?</div>
+              <div class="chips">
+                <span class="chip" data-toggle="scopo" data-val="pessoal" data-on="true">pessoal</span>
+                <span class="chip" data-toggle="scopo" data-val="empresa" data-on="false">empresa</span>
+              </div>
+            </div>
+
             <div style="display:flex;gap:12px;align-items:center;margin-top:30px">
               <button class="btn terra" data-action="salvar">salvar lançamento</button>
               <a href="despesas.html" class="btn ghost">cancelar</a>
@@ -123,7 +131,7 @@
   function num(id) { var v = (document.getElementById(id).value || "").replace(/\./g, "").replace(",", "."); var n = parseFloat(v); return isNaN(n) ? 0 : n; }
   function val(id) { return (document.getElementById(id).value || "").trim(); }
   function brl(v) { return "R$ " + Math.round(v).toLocaleString("pt-BR"); }
-  var tipo = "despesa", rec = false;
+  var tipo = "despesa", rec = false, scopo = "pessoal";
 
   // modo edição via ?id= (lança do store — sempre despesa)
   var editId = new URLSearchParams(location.search).get("id");
@@ -137,6 +145,8 @@
     tipo = editing.type || "despesa"; rec = !!editing.recurring;
     Array.prototype.forEach.call(document.querySelectorAll("[data-toggle='tipo']"), function (c) { c.setAttribute("data-on", c.getAttribute("data-val") === tipo ? "true" : "false"); });
     Array.prototype.forEach.call(document.querySelectorAll("[data-toggle='rec']"), function (c) { c.setAttribute("data-on", (c.getAttribute("data-val") === "sim") === rec ? "true" : "false"); });
+    scopo = editing.scopo || "pessoal";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-toggle='scopo']"), function (c) { c.setAttribute("data-on", c.getAttribute("data-val") === scopo ? "true" : "false"); });
     var sb = document.querySelector("[data-action='salvar']"); if (sb) sb.textContent = "salvar alterações";
     var h1 = document.querySelector("h1"); if (h1) h1.textContent = "editar lançamento.";
     document.title = "finance os — editar lançamento";
@@ -166,18 +176,22 @@
     if (tr) { rec = tr.getAttribute("data-val") === "sim";
       Array.prototype.forEach.call(document.querySelectorAll("[data-toggle='rec']"), function (c) { c.setAttribute("data-on", c === tr ? "true" : "false"); });
       update(); return; }
+    var ts = ev.target.closest("[data-toggle='scopo']");
+    if (ts) { scopo = ts.getAttribute("data-val");
+      Array.prototype.forEach.call(document.querySelectorAll("[data-toggle='scopo']"), function (c) { c.setAttribute("data-on", c === ts ? "true" : "false"); });
+      return; }
     if (ev.target.closest("[data-action='salvar']")) {
       var d = val("f-desc"); var msg = document.getElementById("msg");
       if (!d) { msg.textContent = "Informe a descrição."; msg.classList.add("terra"); return; }
       if (editing) {
-        FOS.update("transactions", editId, { desc: d, amount: num("f-valor"), category: val("f-cat"), account: val("f-conta"), date: val("f-data"), recurring: rec });
+        FOS.update("transactions", editId, { desc: d, amount: num("f-valor"), category: val("f-cat"), account: val("f-conta"), date: val("f-data"), recurring: rec, scopo: scopo });
         FOS.go("despesas.html"); return;
       }
       if (tipo === "receita") {
-        FOS.add("incomes", { source: d, type: "receita extra", recurrence: rec ? "mensal" : "eventual", amount: num("f-valor"), date: val("f-data"), account: val("f-conta"), received: true });
+        FOS.add("incomes", { source: d, type: "receita extra", recurrence: rec ? "mensal" : "eventual", amount: num("f-valor"), date: val("f-data"), account: val("f-conta"), received: true, scopo: scopo });
         FOS.go("receitas.html");
       } else {
-        FOS.add("transactions", { desc: d, amount: num("f-valor"), category: val("f-cat"), account: val("f-conta"), date: val("f-data"), type: "despesa", recurring: rec });
+        FOS.add("transactions", { desc: d, amount: num("f-valor"), category: val("f-cat"), account: val("f-conta"), date: val("f-data"), type: "despesa", recurring: rec, scopo: scopo });
         FOS.go("despesas.html");
       }
       return;

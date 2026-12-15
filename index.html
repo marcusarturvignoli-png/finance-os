@@ -111,6 +111,13 @@
         </div>
       </section>
 
+      <!-- empresa × pessoal -->
+      <section class="section">
+        <div class="section-title"><h2>empresa × pessoal</h2><span class="note">não misturar o caixa</span></div>
+        <div class="metrics" id="pjpf"></div>
+        <div id="pjpfNote" style="margin-top:18px"></div>
+      </section>
+
       <!-- despesas por categoria -->
       <section class="section">
         <div class="section-title"><h2>despesas por categoria</h2><span class="note" id="despNote"></span></div>
@@ -227,6 +234,26 @@
   } else {
     document.getElementById("catList").innerHTML = '<p class="deadpan">Nenhuma despesa lançada ainda.</p>';
   }
+
+  // empresa × pessoal
+  var accs2 = FOS.list("accounts");
+  var incs2 = FOS.list("incomes");
+  var txs2 = FOS.list("transactions").filter(function (t) { return t.type !== "receita"; });
+  function scp(o) { return o.scopo === "empresa" ? "empresa" : "pessoal"; }
+  var saldoEmp = accs2.filter(function (a) { return scp(a) === "empresa"; }).reduce(function (s, a) { return s + (a.balance || 0); }, 0);
+  var saldoPes = d.saldo - saldoEmp;
+  var gastoEmp = txs2.filter(function (t) { return scp(t) === "empresa"; }).reduce(function (s, t) { return s + t.amount; }, 0);
+  var gastoPes = d.despesas - gastoEmp;
+  var rendaPes = incs2.filter(function (i) { var s = i.scopo || (i.type === "cliente" ? "empresa" : "pessoal"); return s === "pessoal"; }).reduce(function (s, i) { return s + i.amount; }, 0);
+  document.getElementById("pjpf").innerHTML =
+    '<div class="metric"><div class="k">caixa da empresa</div><div class="v sm num">' + brl(saldoEmp) + '</div><div class="foot">contas marcadas empresa</div></div>' +
+    '<div class="metric"><div class="k">caixa pessoal</div><div class="v sm num">' + brl(saldoPes) + '</div><div class="foot">o seu</div></div>' +
+    '<div class="metric"><div class="k">gasto pessoal no mês</div><div class="v sm num">' + brl(gastoPes) + '</div><div class="foot">despesas pessoais</div></div>' +
+    '<div class="metric"><div class="k">renda pessoal</div><div class="v sm num">' + brl(rendaPes) + '</div><div class="foot">salário / pró-labore</div></div>';
+  var over = gastoPes - rendaPes;
+  document.getElementById("pjpfNote").innerHTML = over > 0
+    ? '<div class="note-card"><span class="lab">atenção</span><p>Suas <b>despesas pessoais</b> (' + brl(gastoPes) + ') passaram da sua <b>renda pessoal</b> (' + brl(rendaPes) + ') em <b class="terra">' + brl(over) + '</b>. Esse rombo sai do <b>caixa da empresa</b> — vale fixar um <b>pró-labore</b> e não usar o dinheiro dos clientes no pessoal.</p></div>'
+    : '<div class="note-card"><span class="lab">ok</span><p>Suas despesas pessoais cabem na sua renda pessoal — o caixa da empresa está preservado.</p></div>';
 })();
 </script>
 </body>

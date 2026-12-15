@@ -133,10 +133,12 @@
       var act = confirmId === a.id
         ? '<span class="confirm">desconectar? <button class="btn danger" data-dcsim="' + a.id + '" style="padding:4px 10px">sim</button><button class="btn ghost" data-dcnao="1" style="padding:4px 10px">não</button></span>'
         : '<a class="open-link" href="conta.html?id=' + a.id + '">detalhe →</a><button class="rowact-btn" data-dc="' + a.id + '" style="font-family:var(--sans);font-size:0.72rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-40);background:0;border:0;cursor:pointer;margin-left:14px">desconectar</button>';
+      var scp = a.scopo || "pessoal";
       return '<div class="row">' +
         '<span class="mark">' + FOS.esc((a.mark || a.name.slice(0, 2)).toLowerCase()) + '</span>' +
         '<div class="rt"><b>' + FOS.esc(a.name) + '</b><span>' + FOS.esc(a.type || "conta") + ' · ' + brl(a.balance) + '</span></div>' +
-        '<div style="display:flex;align-items:center;gap:14px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end">' +
+        '<div style="display:flex;align-items:center;gap:12px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end">' +
+          '<button class="status ' + (scp === "empresa" ? "alert" : "") + '" data-scopo="' + a.id + '" title="alternar empresa/pessoal" style="cursor:pointer">' + scp + '</button>' +
           '<span class="status ok">sincronizada</span>' + act +
         '</div></div>';
     }).join("") : '<p class="deadpan" style="padding:12px 0">Nenhuma instituição conectada. Conecte uma abaixo.</p>';
@@ -152,11 +154,13 @@
     if (c) {
       var name = c.getAttribute("data-connect");
       var bal = Math.round((800 + Math.random() * 6000) / 10) * 10;
-      FOS.add("accounts", { name: name, type: "conta", mark: name.replace(/[^A-Za-zÀ-ú]/g, "").slice(0, 2), balance: bal });
+      FOS.add("accounts", { name: name, type: "conta", mark: name.replace(/[^A-Za-zÀ-ú]/g, "").slice(0, 2), balance: bal, scopo: "pessoal" });
       render();
       document.getElementById("connectMsg").textContent = name + " conectada · saldo importado " + brl(bal) + " (simulado).";
       return;
     }
+    var sc = ev.target.closest("[data-scopo]");
+    if (sc) { var aid = sc.getAttribute("data-scopo"); var ac = FOS.get("accounts", aid); if (ac) FOS.update("accounts", aid, { scopo: (ac.scopo === "empresa" ? "pessoal" : "empresa") }); render(); return; }
     var dc = ev.target.closest("[data-dc]");
     if (dc) { confirmId = dc.getAttribute("data-dc"); render(); return; }
     if (ev.target.closest("[data-dcnao]")) { confirmId = null; render(); return; }
