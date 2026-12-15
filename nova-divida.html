@@ -79,6 +79,14 @@
               </div>
             </div>
 
+            <div style="margin-top:24px">
+              <div class="eyebrow" style="margin-bottom:10px">essa dívida é de quem?</div>
+              <div class="chips">
+                <span class="chip" data-toggle="scopo" data-val="pessoal" data-on="true">pessoal</span>
+                <span class="chip" data-toggle="scopo" data-val="empresa" data-on="false">empresa</span>
+              </div>
+            </div>
+
             <div class="actionbar" style="margin-top:30px">
               <button class="btn terra" data-action="salvar" id="btnSalvar">salvar dívida</button>
               <a href="dividas.html" class="btn ghost">cancelar</a>
@@ -126,7 +134,7 @@
   function num(id) { var v = (document.getElementById(id).value || "").replace(/\./g, "").replace(",", "."); var n = parseFloat(v); return isNaN(n) ? 0 : n; }
   function val(id) { return (document.getElementById(id).value || "").trim(); }
   function brl(v) { return "R$ " + Math.round(v).toLocaleString("pt-BR"); }
-  var antecipa = true;
+  var antecipa = true, scopo = "pessoal";
 
   // modo edição: abre pré-preenchido via ?id= (lê do store)
   function fmtN(v) { return v ? v.toLocaleString("pt-BR") : ""; }
@@ -142,6 +150,10 @@
     antecipa = ed.antecipa;
     Array.prototype.forEach.call(document.querySelectorAll("[data-toggle='antecipa']"), function (c) {
       c.setAttribute("data-on", (c.getAttribute("data-val") === "sim") === antecipa ? "true" : "false");
+    });
+    scopo = ed.scopo || "pessoal";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-toggle='scopo']"), function (c) {
+      c.setAttribute("data-on", c.getAttribute("data-val") === scopo ? "true" : "false");
     });
     document.getElementById("eyebrow").textContent = "módulo 05 · edição";
     document.getElementById("title").textContent = "editar dívida.";
@@ -195,6 +207,12 @@
       });
       return;
     }
+    var ts = ev.target.closest("[data-toggle='scopo']");
+    if (ts) {
+      scopo = ts.getAttribute("data-val");
+      Array.prototype.forEach.call(document.querySelectorAll("[data-toggle='scopo']"), function (c) { c.setAttribute("data-on", c === ts ? "true" : "false"); });
+      return;
+    }
     if (ev.target.closest("[data-action='salvar']")) {
       var nome = val("f-nome");
       var msg = document.getElementById("msg");
@@ -205,7 +223,7 @@
         jm: parseFloat((val("f-jm") || "0").replace(",", ".")) || 0,
         total: Math.round(num("f-total")), pagas: Math.round(num("f-pagas")),
         parcela: num("f-parcela"), dia: Math.round(num("f-venc")) || 1,
-        saldo: num("f-saldo"), antecipa: antecipa, sit: val("f-sit"),
+        saldo: num("f-saldo"), antecipa: antecipa, sit: val("f-sit"), scopo: scopo,
         mark: (val("f-inst") || nome).slice(0, 2)
       };
       if (editing) FOS.update("debts", editId, rec); else FOS.add("debts", rec);
