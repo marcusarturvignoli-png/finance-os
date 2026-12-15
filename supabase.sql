@@ -36,3 +36,14 @@ create policy "fos own delete" on public.fos_items
 
 -- Permissões de tabela para o papel do usuário logado (anon fica sem acesso).
 grant select, insert, update, delete on table public.fos_items to authenticated;
+
+-- Realtime: publica as mudanças da tabela (o RLS continua filtrando por usuário).
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'fos_items'
+  ) then
+    alter publication supabase_realtime add table public.fos_items;
+  end if;
+end $$;

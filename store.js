@@ -264,7 +264,52 @@
       return;
     }
     if (ev.target.closest("[data-action='logout']")) { FOS.signOut(); return; }
+    if (ev.target.closest("[data-action='refresh-now']")) { location.reload(); return; }
   });
+
+  // ---- realtime: aplica mudanças vindas de outras abas/aparelhos ----
+  function isEditing() { var a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); }
+  function showToast() {
+    if (document.querySelector(".fos-toast") || !document.body) return;
+    var t = document.createElement("div"); t.className = "fos-toast";
+    t.innerHTML = 'Dados atualizados em outro dispositivo. <button data-action="refresh-now">atualizar</button>';
+    document.body.appendChild(t);
+  }
+  function onExternalChange() { if (isEditing()) showToast(); else location.reload(); }
+  function applyRealtime(payload) {
+    var d = load(), changed = false;
+    var ev = payload.eventType || payload.event;
+    if (ev === "DELETE") {
+      var oid = payload.old && payload.old.id;
+      if (oid) {
+        COLLS.forEach(function (coll) { var n = d[coll].length; d[coll] = d[coll].filter(function (r) { return r.id !== oid; }); if (d[coll].length !== n) changed = true; });
+        if (d._settingsId === oid) { d.settings = {}; d._settingsId = null; changed = true; }
+      }
+    } else {
+      var row = payload.new; if (!row) return;
+      if (row.kind === "settings") {
+        if (JSON.stringify(d.settings) !== JSON.stringify(row.data || {})) { d.settings = row.data || {}; changed = true; }
+        d._settingsId = row.id;
+      } else if (COLLS.indexOf(row.kind) >= 0) {
+        var rec = Object.assign({ id: row.id }, row.data || {});
+        var arr = d[row.kind], found = false;
+        for (var i = 0; i < arr.length; i++) { if (arr[i].id === row.id) { found = true; if (JSON.stringify(arr[i]) !== JSON.stringify(rec)) { arr[i] = rec; changed = true; } break; } }
+        if (!found) { arr.push(rec); changed = true; }
+      }
+    }
+    if (changed) { save(d); onExternalChange(); }
+  }
+  function startRealtime() {
+    client().then(function (c) {
+      if (!c || !uid) return;
+      try { var tk = (rawSession() || {}).access_token; if (tk && c.realtime && c.realtime.setAuth) c.realtime.setAuth(tk); } catch (e) {}
+      try {
+        c.channel("fos-" + uid)
+          .on("postgres_changes", { event: "*", schema: "public", table: "fos_items", filter: "user_id=eq." + uid }, applyRealtime)
+          .subscribe();
+      } catch (e) { try { console.warn("[fos realtime]", e && e.message || e); } catch (x) {} }
+    });
+  }
 
   // ---- barra lateral: e-mail do usuário + botão sair ----
   function decorateSidebar() {
@@ -294,7 +339,9 @@
       if (changed && sessionStorage.getItem("fos-pulled") !== path) {
         try { sessionStorage.setItem("fos-pulled", path); } catch (e) {}
         location.reload();
+        return;
       }
+      startRealtime();
     });
   }
 })();
