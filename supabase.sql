@@ -33,3 +33,6 @@ create policy "fos own update" on public.fos_items
 
 create policy "fos own delete" on public.fos_items
   for delete using (auth.uid() = user_id);
+
+-- Permissões de tabela para o papel do usuário logado (anon fica sem acesso).
+grant select, insert, update, delete on table public.fos_items to authenticated;
