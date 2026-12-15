@@ -120,7 +120,7 @@
       return;
     }
     if (ev.target.closest("[data-action='excluir-nao']")) { document.getElementById("delMsg").textContent = ""; return; }
-    if (ev.target.closest("[data-action='excluir-sim']")) { FOS.remove("incomes", id); location.href = "receitas.html"; return; }
+    if (ev.target.closest("[data-action='excluir-sim']")) { FOS.remove("incomes", id); FOS.go("receitas.html"); return; }
   });
 })();
 </script>

@@ -171,14 +171,14 @@
       if (!d) { msg.textContent = "Informe a descrição."; msg.classList.add("terra"); return; }
       if (editing) {
         FOS.update("transactions", editId, { desc: d, amount: num("f-valor"), category: val("f-cat"), account: val("f-conta"), date: val("f-data"), recurring: rec });
-        location.href = "despesas.html"; return;
+        FOS.go("despesas.html"); return;
       }
       if (tipo === "receita") {
         FOS.add("incomes", { source: d, type: "receita extra", recurrence: rec ? "mensal" : "eventual", amount: num("f-valor"), date: val("f-data"), account: val("f-conta"), received: true });
-        location.href = "receitas.html";
+        FOS.go("receitas.html");
       } else {
         FOS.add("transactions", { desc: d, amount: num("f-valor"), category: val("f-cat"), account: val("f-conta"), date: val("f-data"), type: "despesa", recurring: rec });
-        location.href = "despesas.html";
+        FOS.go("despesas.html");
       }
       return;
     }

@@ -174,7 +174,7 @@
         amount: num("f-valor"), date: val("f-data"), account: val("f-conta"), received: recebida
       };
       if (editing) FOS.update("incomes", editId, rec); else FOS.add("incomes", rec);
-      location.href = "receitas.html";
+      FOS.go("receitas.html");
       return;
     }
     if (ev.target.closest("[data-action='excluir']")) {
@@ -184,7 +184,7 @@
     if (ev.target.closest("[data-action='excluir-nao']")) { document.getElementById("msg").textContent = ""; return; }
     if (ev.target.closest("[data-action='excluir-sim']")) {
       if (editing) FOS.remove("incomes", editId);
-      location.href = "receitas.html";
+      FOS.go("receitas.html");
       return;
     }
   });

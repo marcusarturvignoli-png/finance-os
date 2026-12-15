@@ -195,7 +195,7 @@
     if (ev.target.closest("[data-action='excluir-nao']")) { document.getElementById("delMsg").textContent = ""; return; }
     if (ev.target.closest("[data-action='excluir-sim']")) {
       FOS.remove("debts", id);
-      location.href = "dividas.html";
+      FOS.go("dividas.html");
       return;
     }
   });

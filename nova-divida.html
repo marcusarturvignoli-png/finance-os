@@ -209,7 +209,7 @@
         mark: (val("f-inst") || nome).slice(0, 2)
       };
       if (editing) FOS.update("debts", editId, rec); else FOS.add("debts", rec);
-      location.href = "dividas.html";
+      FOS.go("dividas.html");
       return;
     }
     if (ev.target.closest("[data-action='excluir']")) {
@@ -219,7 +219,7 @@
     if (ev.target.closest("[data-action='excluir-nao']")) { document.getElementById("msg").textContent = ""; return; }
     if (ev.target.closest("[data-action='excluir-sim']")) {
       if (editing) FOS.remove("debts", editId);
-      location.href = "dividas.html";
+      FOS.go("dividas.html");
       return;
     }
   });

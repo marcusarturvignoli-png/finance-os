@@ -62,7 +62,15 @@ O app é **funcional** — não tem mais dados fixos. Tudo passa por uma camada 
 - O **onboarding** grava suas escolhas (contas, renda, meta) no store ao concluir.
 - O alternador na barra lateral troca entre **"ver dados de exemplo"** (semeia um conjunto completo) e **"limpar dados"** (zera tudo).
 
-> Persistência é local ao navegador (sem backend). Em um produto real, esta camada seria trocada por API + banco.
+### Backend (Supabase)
+
+O app tem **login e sincronização** via Supabase (Postgres + Auth + RLS):
+
+- **`login.html`** — entrar / criar conta com e-mail e senha. Páginas sem sessão redirecionam para cá; a barra lateral mostra o e-mail e um botão **sair**.
+- **`store.js`** carrega o cliente Supabase, puxa os dados do usuário ao entrar e **grava cada mutação** no banco (com fila/flush antes de navegar). O cache local (localStorage) mantém a UI rápida.
+- **Segurança por RLS:** cada usuário só acessa os próprios registros. A chave usada é a **publishable/anon** (pública, feita para o frontend).
+
+**Tabela** (`fos_items`): `id uuid`, `user_id uuid`, `kind text` (`accounts`/`incomes`/`transactions`/`debts`/`settings`), `data jsonb`. O SQL de criação + políticas RLS está em `supabase.sql`.
 
 ## Identidade (Pragma)
 

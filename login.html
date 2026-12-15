@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Finance OS — entrar na sua conta.">
+<title>finance os — entrar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .auth { min-height: 100vh; display: grid; place-items: center; padding: 40px max(18px, env(safe-area-inset-left, 0px)); }
+  .auth-card { width: min(420px, 100%); }
+  .auth-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 30px; }
+  .auth-brand .wordmark { font-family: var(--serif); font-size: 1.3rem; font-weight: 500; letter-spacing: -0.02em; }
+  .auth-brand .sub { display: block; font-size: 0.6rem; letter-spacing: 0.26em; text-transform: uppercase; color: var(--ink-40); margin-top: 3px; }
+  .auth h1 { font-size: 2.1rem; font-weight: 500; }
+  .auth .lede { color: var(--ink-60); margin: 10px 0 26px; font-size: 0.96rem; }
+  .auth .field { margin-bottom: 18px; }
+  .auth .btn { width: 100%; justify-content: center; padding: 12px; }
+  .auth .alt { margin-top: 18px; font-size: 0.86rem; color: var(--ink-60); }
+  .auth .alt button { background: 0; border: 0; color: var(--terra); cursor: pointer; font: inherit; border-bottom: 1px solid var(--rule); padding: 0; }
+  .auth .msg { margin-top: 16px; font-size: 0.86rem; min-height: 1.2em; }
+  .auth .msg.err { color: var(--terra); }
+  .auth .msg.ok { color: var(--ink-60); }
+</style>
+</head>
+<body>
+<div class="auth">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <svg class="orbital" width="30" height="30" viewBox="0 0 100 100" aria-hidden="true"><path class="arc" d="M76.54 25.68 A36 36 0 1 1 63.78 16.74" stroke-width="9"/><circle class="dot" cx="50" cy="50" r="12"/></svg>
+      <div><span class="wordmark">finance os</span><span class="sub">by pragma</span></div>
+    </div>
+    <h1 id="title">entrar.</h1>
+    <p class="lede" id="lede">Acesse sua conta para ver seu painel em qualquer dispositivo.</p>
+
+    <form id="form" onsubmit="return false">
+      <div class="field"><label for="email">e-mail</label><input id="email" type="email" autocomplete="email" placeholder="voce@email.com"></div>
+      <div class="field"><label for="pass">senha</label><input id="pass" type="password" autocomplete="current-password" placeholder="mínimo 6 caracteres"></div>
+      <button class="btn terra" id="submit" data-action="submit">entrar</button>
+    </form>
+
+    <p class="msg" id="msg"></p>
+    <p class="alt" id="alt">Não tem conta? <button data-action="toggle">criar conta</button></p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  "use strict";
+  var CFG = { url: "https://jdjktovizwvonwmljhfo.supabase.co", key: "sb_publishable_6220xfkUAcnXYfBqVtFT6g_e8Skgtl2", ref: "jdjktovizwvonwmljhfo" };
+  var sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { storageKey: "sb-" + CFG.ref + "-auth-token", persistSession: true, autoRefreshToken: true } });
+  var mode = "signin";
+
+  // já logado? vai direto
+  sb.auth.getSession().then(function (r) { if (r.data && r.data.session) location.replace("index.html"); });
+
+  var msg = document.getElementById("msg");
+  function setMsg(t, cls) { msg.textContent = t; msg.className = "msg " + (cls || ""); }
+
+  function applyMode() {
+    if (mode === "signin") {
+      document.getElementById("title").textContent = "entrar.";
+      document.getElementById("lede").textContent = "Acesse sua conta para ver seu painel em qualquer dispositivo.";
+      document.getElementById("submit").textContent = "entrar";
+      document.getElementById("pass").setAttribute("autocomplete", "current-password");
+      document.getElementById("alt").innerHTML = 'Não tem conta? <button data-action="toggle">criar conta</button>';
+    } else {
+      document.getElementById("title").textContent = "criar conta.";
+      document.getElementById("lede").textContent = "Crie sua conta — seus dados ficam só seus, protegidos por acesso individual.";
+      document.getElementById("submit").textContent = "criar conta";
+      document.getElementById("pass").setAttribute("autocomplete", "new-password");
+      document.getElementById("alt").innerHTML = 'Já tem conta? <button data-action="toggle">entrar</button>';
+    }
+    setMsg("", "");
+  }
+
+  document.addEventListener("click", function (ev) {
+    if (ev.target.closest("[data-action='toggle']")) { mode = mode === "signin" ? "signup" : "signin"; applyMode(); return; }
+    if (ev.target.closest("[data-action='submit']")) { submit(); }
+  });
+  document.getElementById("form").addEventListener("submit", submit);
+
+  function submit() {
+    var email = document.getElementById("email").value.trim();
+    var pass = document.getElementById("pass").value;
+    if (!email || !pass) { setMsg("Informe e-mail e senha.", "err"); return; }
+    if (pass.length < 6) { setMsg("A senha precisa ter ao menos 6 caracteres.", "err"); return; }
+    setMsg("aguarde…", "ok");
+    var op = mode === "signin"
+      ? sb.auth.signInWithPassword({ email: email, password: pass })
+      : sb.auth.signUp({ email: email, password: pass });
+    op.then(function (res) {
+      if (res.error) { setMsg(traduz(res.error.message), "err"); return; }
+      if (res.data && res.data.session) { location.replace("index.html"); return; }
+      // signup sem sessão: confirmação de e-mail está ligada
+      setMsg("Conta criada. Confirme pelo link enviado ao seu e-mail e depois entre.", "ok");
+      mode = "signin"; applyMode(); setMsg("Confirme o e-mail e entre em seguida.", "ok");
+    }).catch(function (e) { setMsg("Falha de conexão. Tente de novo.", "err"); });
+  }
+
+  function traduz(m) {
+    m = (m || "").toLowerCase();
+    if (m.indexOf("invalid login") >= 0) return "E-mail ou senha incorretos.";
+    if (m.indexOf("already registered") >= 0 || m.indexOf("already been registered") >= 0) return "Esse e-mail já tem conta. Tente entrar.";
+    if (m.indexOf("email not confirmed") >= 0) return "Confirme seu e-mail pelo link enviado antes de entrar.";
+    if (m.indexOf("password") >= 0) return "Senha inválida (mínimo 6 caracteres).";
+    return "Não foi possível: " + m;
+  }
+
+  applyMode();
+})();
+</script>
+</body>
+</html>
