@@ -103,7 +103,11 @@
       <section class="section">
         <div class="section-title" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
           <div><h2>ganho × gastos · mês a mês</h2><span class="note">o que você ganha e o que paga por mês</span></div>
-          <button class="btn ghost" id="btnExport" type="button" style="white-space:nowrap">↓ exportar (Excel)</button>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <label class="deadpan" for="expMes" style="white-space:nowrap">exportar o mês:</label>
+            <input type="month" id="expMes" style="padding:8px 10px;border:1px solid var(--rule);border-radius:8px;background:transparent;color:inherit;font:inherit">
+            <button class="btn ghost" id="btnExport" type="button" style="white-space:nowrap">↓ Excel</button>
+          </div>
         </div>
         <div class="table-scroll">
           <table class="table"><thead><tr><th>mês</th><th class="r">vou ganhar</th><th class="r">parcelas + fixos</th><th class="r">sobra / falta</th></tr></thead><tbody id="mesAmes"></tbody></table>
@@ -226,20 +230,21 @@
       cols.forEach(function (c) { for (var i = r.s.r; i <= r.e.r; i++) { var ad = XLSX.utils.encode_cell({ r: i, c: c }); var cell = ws[ad]; if (cell && typeof cell.v === "number") cell.z = MONEY; } });
     }
 
+    document.getElementById("expMes").value = ck; // começa no mês atual
+    function incActiveIn(i, key) { var sk = nmoKey(i.date); if (i.recurrence === "eventual") return sk === key; return !sk || key >= sk; }
+
     document.getElementById("btnExport").addEventListener("click", function () {
       if (!window.XLSX) { alert("O exportador ainda está carregando — tente de novo em 1 segundo."); return; }
+      var mes = (document.getElementById("expMes").value || ck);
+      var lbl = FOS.monthLabel(mes);
       var incs = FOS.list("incomes"), debs = FOS.list("debts").filter(function (x) { return x.sit !== "quitada"; }), txs = FOS.list("transactions");
-      var ganho = FOS.incomeAt(ck), gasto = FOS.payAt(ck);
-      var aReceber = incs.reduce(function (a, i) {
-        if (i.received) return a; var amt = i.amount || 0, sk = nmoKey(i.date);
-        if (i.recurrence === "eventual") return a + (sk === ck ? amt : 0);
-        return a + (!sk || ck >= sk ? amt : 0);
-      }, 0);
+      var ganho = FOS.incomeAt(mes), gasto = FOS.payAt(mes);
+      var aReceber = incs.reduce(function (a, i) { return a + (!i.received && incActiveIn(i, mes) ? (i.amount || 0) : 0); }, 0);
       var wb = XLSX.utils.book_new();
 
       // Resumo
       var wsR = XLSX.utils.aoa_to_sheet([
-        ["FINANCE OS — resumo de " + FOS.monthLabel(ck)],
+        ["FINANCE OS — " + lbl],
         [],
         ["Ganho previsto do mês", ganho],
         ["A receber ainda (não recebido)", aReceber],
@@ -249,34 +254,36 @@
       wsR["!cols"] = [{ wch: 34 }, { wch: 14 }]; fmtCols(wsR, [1]);
       XLSX.utils.book_append_sheet(wb, wsR, "Resumo");
 
-      // Receitas
+      // Receitas previstas no mês
       var rec = [["Cliente / fonte", "Valor", "Previsto p/", "Recorrência", "Recebido"]];
-      incs.forEach(function (i) { rec.push([i.source || "—", i.amount || 0, i.date || "", i.recurrence || "", i.received ? "sim" : "não"]); });
+      incs.forEach(function (i) { if (!incActiveIn(i, mes)) return; rec.push([i.source || "—", i.amount || 0, i.date || "", i.recurrence || "", i.received ? "sim" : "não"]); });
       var wsI = XLSX.utils.aoa_to_sheet(rec); wsI["!cols"] = [{ wch: 24 }, { wch: 12 }, { wch: 12 }, { wch: 13 }, { wch: 10 }]; fmtCols(wsI, [1]);
       XLSX.utils.book_append_sheet(wb, wsI, "Receitas");
 
-      // Gastos do mês
-      var gas = [["Item", "Valor", "Tipo", "Detalhe"]];
+      // Gastos do mês — item por item (pra conciliação)
+      var gas = [["Item", "Valor", "Dia venc.", "Tipo", "Detalhe"]];
       debs.forEach(function (x) {
         var rest = (x.total || 0) - (x.pagas || 0); if (rest <= 0) return;
-        var s = x.start || ck; if (!(ck >= s && ck <= FOS.addMonth(s, rest - 1))) return;
-        gas.push([x.name || "—", x.parcela || 0, "parcela", (x.total > 1 ? x.total + "x · venc. " + FOS.monthLabel(s) : "avulso")]);
+        var s = x.start || mes; if (!(mes >= s && mes <= FOS.addMonth(s, rest - 1))) return;
+        gas.push([x.name || "—", x.parcela || 0, x.dia || "", "parcela", (x.total > 1 ? x.total + "x · desde " + FOS.monthLabel(s) : "avulso")]);
       });
       txs.forEach(function (t) {
-        if (t.type === "receita") return; var sk = nmoKey(t.date) || ck;
-        if (!(t.recurring || sk === ck)) return;
-        gas.push([t.desc || "—", t.amount || 0, t.recurring ? "fixo mensal" : "pontual", t.category || ""]);
+        if (t.type === "receita") return; var sk = nmoKey(t.date) || mes;
+        if (!(t.recurring || sk === mes)) return;
+        var dia = ""; var md = String(t.date || "").match(/^(\d{1,2})/); if (md) dia = +md[1];
+        gas.push([t.desc || "—", t.amount || 0, dia, t.recurring ? "fixo mensal" : "pontual", t.category || ""]);
       });
-      var wsG = XLSX.utils.aoa_to_sheet(gas); wsG["!cols"] = [{ wch: 28 }, { wch: 12 }, { wch: 14 }, { wch: 24 }]; fmtCols(wsG, [1]);
+      gas.push([]); gas.push(["TOTAL", gasto, "", "", ""]);
+      var wsG = XLSX.utils.aoa_to_sheet(gas); wsG["!cols"] = [{ wch: 28 }, { wch: 12 }, { wch: 10 }, { wch: 14 }, { wch: 22 }]; fmtCols(wsG, [1]);
       XLSX.utils.book_append_sheet(wb, wsG, "Gastos do mês");
 
-      // Mês a mês
+      // Mês a mês (12 meses a partir de hoje)
       var mm = [["Mês", "Vou ganhar", "Parcelas + fixos", "Sobra / Falta"]];
       for (var m2 = 0; m2 < 12; m2++) { var k = FOS.addMonth(ck, m2), g2 = FOS.incomeAt(k), p2 = FOS.payAt(k); mm.push([FOS.monthLabel(k), g2, p2, g2 - p2]); }
       var wsM = XLSX.utils.aoa_to_sheet(mm); wsM["!cols"] = [{ wch: 12 }, { wch: 14 }, { wch: 16 }, { wch: 14 }]; fmtCols(wsM, [1, 2, 3]);
       XLSX.utils.book_append_sheet(wb, wsM, "Mês a mês");
 
-      XLSX.writeFile(wb, "finance-os-" + ck + ".xlsx");
+      XLSX.writeFile(wb, "finance-os-" + mes + ".xlsx");
     });
   })();
 
