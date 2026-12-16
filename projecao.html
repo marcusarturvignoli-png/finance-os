@@ -68,6 +68,7 @@
       <section class="section">
         <div class="section-title"><h2>saldo acumulado projetado</h2><span class="note">partindo do seu saldo de hoje</span></div>
         <svg id="chart" viewBox="0 0 680 300" width="100%" height="auto" role="img" aria-label="Projeção de saldo acumulado por cenário"></svg>
+        <div id="chartResult" style="margin-top:14px"></div>
         <div id="legend" style="display:flex;gap:20px;flex-wrap:wrap;margin-top:10px" class="deadpan"></div>
       </section>
 
@@ -110,9 +111,23 @@
   var gastoAtual = despesasList.filter(function (t) { return !t.recurring; }).reduce(function (a, t) { return a + t.amount; }, 0);
   var debts = d.debts.filter(function (x) { return x.sit !== "quitada"; });
 
+  // calendário: cada parcela cai no mês real (puxado do cadastro), não "m1, m2..."
+  var MES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  var nowD = new Date();
+  var baseKey = nowD.getFullYear() + "-" + pad2(nowD.getMonth() + 1); // mês 1 = mês atual
+  function addMonths(key, n) { var p = key.split("-"); var y = +p[0], mm = (+p[1]) - 1 + n; y += Math.floor(mm / 12); mm = ((mm % 12) + 12) % 12; return y + "-" + pad2(mm + 1); }
+  function monthLabel(key) { var p = key.split("-"); return MES[(+p[1]) - 1] + "/" + String(p[0]).slice(2); }
+
   // parcelas de dívida no mês m (as dívidas terminam quando acabam as parcelas)
   function debtParc(m) {
-    return debts.reduce(function (a, x) { var rest = (x.total || 0) - (x.pagas || 0); return a + (rest >= m ? (x.parcela || 0) : 0); }, 0);
+    var key = addMonths(baseKey, m - 1);
+    return debts.reduce(function (a, x) {
+      var rest = (x.total || 0) - (x.pagas || 0); if (rest <= 0) return a;
+      var start = x.start || baseKey;              // sem mês cadastrado: assume o mês atual
+      var end = addMonths(start, rest - 1);
+      return a + ((key >= start && key <= end) ? (x.parcela || 0) : 0);
+    }, 0);
   }
 
   // ponto de partida
@@ -183,7 +198,7 @@
     // x labels (meses)
     for (var j = 0; j <= N; j++) {
       if (j === 0 || j === N || j % Math.ceil(N / 6) === 0) {
-        g += '<text x="' + X(j).toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="10" fill="' + faint + '" font-family="Inter,sans-serif">' + (j === 0 ? "hoje" : "m" + j) + '</text>';
+        g += '<text x="' + X(j).toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="10" fill="' + faint + '" font-family="Inter,sans-serif">' + (j === 0 ? "hoje" : monthLabel(addMonths(baseKey, j - 1))) + '</text>';
       }
     }
     document.getElementById("chart").innerHTML = g;
@@ -193,6 +208,22 @@
       var col = tok(x.s.color, ink);
       return '<span class="lg" style="display:inline-flex;align-items:center;gap:6px"><i style="display:inline-block;width:14px;height:2px;background:' + col + '"></i> ' + x.s.label + ' · ' + brl(x.v) + '/mês</span>';
     }).join("");
+
+    // resultado no rodapé do gráfico — positivo (verde) ou negativo (vermelho)
+    var VERDE = "#1f7a4d";
+    var endKey = monthLabel(addMonths(baseKey, N - 1));
+    var resHtml = series.map(function (x) {
+      var accN = x.r.acc[N], pos = accN >= 0;
+      return '<span style="display:inline-flex;align-items:center;gap:7px;margin:4px 22px 4px 0">' +
+        '<b style="color:' + tok(x.s.color, ink) + '">' + x.s.label + '</b> ' +
+        '<b style="font-size:1.05rem;color:' + (pos ? VERDE : terra) + '">' + (pos ? "▲ " : "▼ ") + brl(accN) + '</b>' +
+        '<span class="pill" style="font-size:.72rem;padding:1px 8px;border-radius:999px;background:' + (pos ? VERDE : terra) + '1a;color:' + (pos ? VERDE : terra) + '">' + (pos ? "positivo" : "negativo") + '</span>' +
+        '</span>';
+    }).join("");
+    document.getElementById("chartResult").innerHTML =
+      '<div style="border-top:1px solid ' + rule + ';padding-top:12px">' +
+      '<div class="deadpan" style="margin-bottom:6px">resultado acumulado até ' + endKey + ' (' + N + ' meses)</div>' +
+      '<div style="display:flex;flex-wrap:wrap;align-items:center">' + resHtml + '</div></div>';
 
     // veredito
     document.getElementById("verdicts").innerHTML = series.map(function (x) {

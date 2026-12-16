@@ -65,6 +65,7 @@
               <div class="field"><label for="f-pagas">parcelas já pagas</label><input id="f-pagas" type="text" inputmode="numeric" placeholder="ex.: 28"></div>
               <div class="field"><label for="f-parcela">valor da parcela (R$)</label><input id="f-parcela" type="text" inputmode="decimal" placeholder="0,00"></div>
               <div class="field"><label for="f-venc">dia de vencimento</label><input id="f-venc" type="text" inputmode="numeric" placeholder="ex.: 10"></div>
+              <div class="field"><label for="f-mes">mês da próxima parcela</label><input id="f-mes" type="month"><span class="hint" id="mesHint">puxado do dia de vencimento</span></div>
               <div class="field"><label for="f-saldo">saldo devedor atual (R$)</label><input id="f-saldo" type="text" inputmode="decimal" placeholder="0,00"></div>
               <div class="field"><label for="f-sit">situação</label>
                 <select id="f-sit"><option value="ativa">ativa</option><option value="quitada">quitada</option><option value="atrasada">atrasada</option></select>
@@ -113,7 +114,8 @@
               <div class="metric"><div class="k">parcelas restantes</div><div class="v sm num" id="pvRest">0</div></div>
               <div class="metric"><div class="k">juros mensal</div><div class="v sm num" id="pvJm">—</div></div>
             </div>
-            <p class="deadpan" style="margin-top:14px">Ao salvar, a dívida entra na lista e no comprometimento do mês — e fica salva neste navegador.</p>
+            <p class="deadpan" id="pvMeses" style="margin-top:12px"></p>
+            <p class="deadpan" style="margin-top:12px">Ao salvar, a dívida entra na lista e no comprometimento do mês — e fica salva neste navegador.</p>
           </aside>
         </div>
       </section>
@@ -134,7 +136,14 @@
   function num(id) { var v = (document.getElementById(id).value || "").replace(/\./g, "").replace(",", "."); var n = parseFloat(v); return isNaN(n) ? 0 : n; }
   function val(id) { return (document.getElementById(id).value || "").trim(); }
   function brl(v) { return "R$ " + Math.round(v).toLocaleString("pt-BR"); }
-  var antecipa = true, scopo = "pessoal";
+  var antecipa = true, scopo = "pessoal", mesTouched = false;
+
+  // ---- meses: puxa o mês a partir do dia de vencimento ----
+  var MES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function monthLabel(key) { if (!key) return "—"; var p = key.split("-"); return MES[(+p[1]) - 1] + "/" + p[0]; }
+  function addMonths(key, n) { var p = key.split("-"); var y = +p[0], m = (+p[1]) - 1 + n; y += Math.floor(m / 12); m = ((m % 12) + 12) % 12; return y + "-" + pad2(m + 1); }
+  function nextDueMonth(dia) { var t = new Date(); var y = t.getFullYear(), m = t.getMonth(); if (t.getDate() > dia) { m += 1; if (m > 11) { m = 0; y += 1; } } return y + "-" + pad2(m + 1); }
 
   // modo edição: abre pré-preenchido via ?id= (lê do store)
   function fmtN(v) { return v ? v.toLocaleString("pt-BR") : ""; }
@@ -147,6 +156,7 @@
     sv("f-contratado", fmtN(ed.contratado)); sv("f-original", fmtN(ed.original));
     sv("f-jm", ed.jm ? String(ed.jm).replace(".", ",") : ""); sv("f-total", ed.total); sv("f-pagas", ed.pagas);
     sv("f-parcela", fmtN(ed.parcela)); sv("f-venc", ed.dia); sv("f-saldo", fmtN(ed.saldo)); sv("f-sit", ed.sit);
+    sv("f-mes", ed.start || ""); if (ed.start) mesTouched = true;
     antecipa = ed.antecipa;
     Array.prototype.forEach.call(document.querySelectorAll("[data-toggle='antecipa']"), function (c) {
       c.setAttribute("data-on", (c.getAttribute("data-val") === "sim") === antecipa ? "true" : "false");
@@ -185,6 +195,17 @@
     document.getElementById("pvRest").textContent = String(rest);
     document.getElementById("pvJm").textContent = jm ? jm + "%" : "—";
 
+    // puxa o mês a partir do dia de vencimento (até o usuário editar o campo de mês)
+    var dia = Math.round(num("f-venc"));
+    var mesEl = document.getElementById("f-mes");
+    if (!mesTouched && dia > 0) mesEl.value = nextDueMonth(dia);
+    var start = mesEl.value;
+    var mesesTxt = "";
+    if (start && rest > 0) mesesTxt = rest + "x · de " + monthLabel(start) + " até " + monthLabel(addMonths(start, rest - 1));
+    else if (start && total > 0 && rest === 0) mesesTxt = "todas as parcelas já quitadas";
+    else if (dia > 0 && !total) mesesTxt = "informe a qtd. de parcelas para calcular os meses";
+    document.getElementById("pvMeses").textContent = mesesTxt;
+
     // estima juros anual pelo mensal
     var jmN = num("f-jm");
     if (jmN > 0 && !val("f-ja")) {
@@ -197,6 +218,7 @@
 
   document.getElementById("form").addEventListener("input", update);
   document.getElementById("form").addEventListener("change", update);
+  document.getElementById("f-mes").addEventListener("input", function () { mesTouched = !!this.value; });
 
   document.addEventListener("click", function (ev) {
     var tg = ev.target.closest("[data-toggle='antecipa']");
@@ -223,6 +245,7 @@
         jm: parseFloat((val("f-jm") || "0").replace(",", ".")) || 0,
         total: Math.round(num("f-total")), pagas: Math.round(num("f-pagas")),
         parcela: num("f-parcela"), dia: Math.round(num("f-venc")) || 1,
+        start: val("f-mes") || (Math.round(num("f-venc")) > 0 ? nextDueMonth(Math.round(num("f-venc"))) : ""),
         saldo: num("f-saldo"), antecipa: antecipa, sit: val("f-sit"), scopo: scopo,
         mark: (val("f-inst") || nome).slice(0, 2)
       };
