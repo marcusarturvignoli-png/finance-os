@@ -87,6 +87,15 @@
         <div id="proxMes"></div>
       </section>
 
+      <!-- ganho x parcelas, mês a mês -->
+      <section class="section">
+        <div class="section-title"><h2>ganho × parcelas · mês a mês</h2><span class="note">o que você ganha e o que paga nas parcelas lançadas</span></div>
+        <div class="table-scroll">
+          <table class="table"><thead><tr><th>mês</th><th class="r">vou ganhar</th><th class="r">parcelas que vencem</th><th class="r">sobra / falta</th></tr></thead><tbody id="mesAmes"></tbody></table>
+        </div>
+        <p class="deadpan" id="mesAmesNote" style="margin-top:10px"></p>
+      </section>
+
       <!-- 5 perguntas -->
       <section class="section">
         <div class="section-title">
@@ -187,11 +196,26 @@
     return '<div class="metric' + (m[3] ? " accent" : "") + '"><div class="k">' + m[0] + '</div><div class="v sm num"' + vs + '>' + m[1] + '</div><div class="foot">' + m[2] + '</div></div>';
   }).join("");
 
-  // próximo mês — o que vence lá + resultado previsto (mesma renda e despesas)
-  var sobraProx = d.renda - d.despesas - d.debtProx;
+  // ganho × parcelas, mês a mês (12 meses) — ganho pela data prevista de cada receita
+  (function () {
+    var ck = FOS.curMonth();
+    var html = "";
+    for (var m = 0; m < 12; m++) {
+      var key = FOS.addMonth(ck, m), g = FOS.incomeAt(key), pg = FOS.debtAt(key), res = g - pg;
+      html += '<tr><td>' + FOS.monthLabel(key) + (m === 0 ? ' <span class="deadpan">(atual)</span>' : '') + '</td>' +
+        '<td class="r num">' + brl(g) + '</td><td class="r num">' + brl(pg) + '</td>' +
+        '<td class="r num" style="color:' + (res >= 0 ? "#1f7a4d" : "var(--terra)") + '">' + (res >= 0 ? "+ " : "− ") + brl(Math.abs(res)) + '</td></tr>';
+    }
+    document.getElementById("mesAmes").innerHTML = html;
+    document.getElementById("mesAmesNote").textContent = "Ganho = receitas previstas para cada mês (cada cliente entra no mês em que começa). Parcelas = as que você lançou, caindo no mês de vencimento.";
+  })();
+
+  // próximo mês — ganho previsto × o que vence lá
+  var ganhoProx = FOS.incomeAt(FOS.addMonth(FOS.curMonth(), 1));
+  var sobraProx = ganhoProx - d.debtProx;
   document.getElementById("proxMes").innerHTML =
     '<div class="note-card" style="margin-top:18px"><span class="lab">próximo mês</span><p>Em <b>' + d.proxLabel +
-    '</b> vencem <b>' + brl(d.debtProx) + '</b> em parcelas/faturas. Mantendo a mesma renda e despesas, o resultado seria <b style="color:' +
+    '</b> você recebe <b>' + brl(ganhoProx) + '</b> e vencem <b>' + brl(d.debtProx) + '</b> em parcelas — resultado <b style="color:' +
     (sobraProx >= 0 ? "#1f7a4d" : "var(--terra)") + '">' + (sobraProx >= 0 ? "+ " : "− ") + brl(Math.abs(sobraProx)) + '</b>.</p></div>';
 
   // 5 perguntas
