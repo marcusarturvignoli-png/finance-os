@@ -36,8 +36,8 @@
       <a href="dividas.html" class="backlink">← dívidas</a>
       <header class="page-head" style="padding-top:18px">
         <div class="eyebrow" id="eyebrow">módulo 05 · cadastro</div>
-        <h1 id="title">nova dívida.</h1>
-        <p class="lede" id="lede">Registre um compromisso financeiro com o máximo de detalhe — <em>o que não é medido não entra na projeção.</em></p>
+        <h1 id="title">nova compra / dívida.</h1>
+        <p class="lede" id="lede">O que conta é <em>quando você vai pagar</em> — não o dia da compra. Ex.: passou hoje no cartão, mas só paga a fatura em janeiro? Então o mês é <em>janeiro</em>.</p>
       </header>
 
       <section class="section">
@@ -64,8 +64,8 @@
               <div class="field"><label for="f-total">qtd. total de parcelas</label><input id="f-total" type="text" inputmode="numeric" placeholder="ex.: 60"></div>
               <div class="field"><label for="f-pagas">parcelas já pagas</label><input id="f-pagas" type="text" inputmode="numeric" placeholder="ex.: 28"></div>
               <div class="field"><label for="f-parcela">valor da parcela (R$)</label><input id="f-parcela" type="text" inputmode="decimal" placeholder="0,00"></div>
-              <div class="field"><label for="f-venc">dia de vencimento</label><input id="f-venc" type="text" inputmode="numeric" placeholder="ex.: 10"></div>
-              <div class="field"><label for="f-mes">mês da próxima parcela</label><input id="f-mes" type="month"><span class="hint" id="mesHint">puxado do dia de vencimento</span></div>
+              <div class="field"><label for="f-venc">dia que você paga (vence a fatura)</label><input id="f-venc" type="text" inputmode="numeric" placeholder="ex.: 25"></div>
+              <div class="field"><label for="f-mes">mês em que você vai pagar</label><input id="f-mes" type="month"><span class="hint" id="mesHint">o mês em que cai na fatura — não o dia da compra</span></div>
               <div class="field"><label for="f-saldo">saldo devedor atual (R$)</label><input id="f-saldo" type="text" inputmode="decimal" placeholder="0,00"></div>
               <div class="field"><label for="f-sit">situação</label>
                 <select id="f-sit"><option value="ativa">ativa</option><option value="quitada">quitada</option><option value="atrasada">atrasada</option></select>
@@ -201,7 +201,7 @@
     if (!mesTouched && dia > 0) mesEl.value = nextDueMonth(dia);
     var start = mesEl.value;
     var mesesTxt = "";
-    if (start && rest > 0) mesesTxt = rest + "x · de " + monthLabel(start) + " até " + monthLabel(addMonths(start, rest - 1));
+    if (start && rest > 0) mesesTxt = rest + "x · você paga de " + monthLabel(start) + " até " + monthLabel(addMonths(start, rest - 1));
     else if (start && total > 0 && rest === 0) mesesTxt = "todas as parcelas já quitadas";
     else if (dia > 0 && !total) mesesTxt = "informe a qtd. de parcelas para calcular os meses";
     document.getElementById("pvMeses").textContent = mesesTxt;
