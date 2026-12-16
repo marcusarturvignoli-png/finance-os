@@ -172,14 +172,21 @@
       var d = load();
       var sum = function (arr, f) { return arr.reduce(function (a, r) { return a + (f(r) || 0); }, 0); };
       var saldo = sum(d.accounts, function (a) { return a.balance; });
-      var renda = sum(d.incomes, function (i) { return i.amount; });
+      // a receber no mês = rendas (sem duplicar clientes) + MRR da carteira de clientes
+      var mrr = sum(d.clients || [], function (c) { return c.mensalidade; });
+      var renda = sum(d.incomes.filter(function (i) { return i.type !== "cliente"; }), function (i) { return i.amount; }) + mrr;
       var recebida = sum(d.incomes, function (i) { return i.received ? i.amount : 0; });
       var despesasList = d.transactions.filter(function (t) { return t.type !== "receita"; });
       var despesas = sum(despesasList, function (t) { return t.amount; });
       var recorrentes = sum(despesasList.filter(function (t) { return t.recurring; }), function (t) { return t.amount; });
       var variaveis = despesas - recorrentes;
       var ativas = d.debts.filter(function (x) { return x.sit !== "quitada"; });
-      var debtParc = sum(ativas, function (x) { return x.parcela; });
+      // a pagar no mês: parcela/fatura que VENCE no mês atual (parcelado ou não — tanto faz)
+      var _now = new Date();
+      var _ck = _now.getFullYear() + "-" + (_now.getMonth() < 9 ? "0" : "") + (_now.getMonth() + 1);
+      function _addM(key, n) { var p = key.split("-"); var y = +p[0], m = (+p[1]) - 1 + n; y += Math.floor(m / 12); m = ((m % 12) + 12) % 12; return y + "-" + (m < 9 ? "0" : "") + (m + 1); }
+      function _due(x) { var rest = (x.total || 0) - (x.pagas || 0); if (rest <= 0) return false; var s = x.start || _ck; return _ck >= s && _ck <= _addM(s, rest - 1); }
+      var debtParc = sum(ativas.filter(_due), function (x) { return x.parcela; });
       var saldoDevedor = sum(ativas, function (x) { return x.saldo; });
       var comprometido = debtParc + recorrentes;
       var totalSaidas = despesas + debtParc;

@@ -174,14 +174,16 @@
   document.getElementById("livreInline").textContent = brl(d.livre);
   document.getElementById("aReceber").textContent = brl(d.aReceber);
 
-  // métricas
+  // métricas — a receber x a pagar no mês = resultado
+  var resColor = d.sobra >= 0 ? "#1f7a4d" : "var(--terra)";
   document.getElementById("dashMetrics").innerHTML = [
-    ["renda do mês", brl(d.renda), d.counts.incomes + " fontes", false],
-    ["comprometido", brl(d.comprometido), "fixos e dívidas", true],
-    ["despesas do mês", brl(d.despesas), d.counts.transactions + " lançamentos", false],
-    ["sobra prevista", brl(d.sobra), d.sobra >= 0 ? "no azul" : "no vermelho", false]
+    ["a receber no mês", brl(d.renda), d.counts.incomes + " fontes", false, ""],
+    ["a pagar no mês", brl(d.totalSaidas), "parcelas que vencem + despesas", true, ""],
+    ["resultado do mês", (d.sobra >= 0 ? "+ " : "− ") + brl(Math.abs(d.sobra)), d.sobra >= 0 ? "sobra no mês" : "falta no mês", false, resColor],
+    ["saldo em contas", brl(d.saldo), d.counts.accounts + (d.counts.accounts === 1 ? " conta" : " contas"), false, ""]
   ].map(function (m) {
-    return '<div class="metric' + (m[3] ? " accent" : "") + '"><div class="k">' + m[0] + '</div><div class="v sm num">' + m[1] + '</div><div class="foot">' + m[2] + '</div></div>';
+    var vs = m[4] ? ' style="color:' + m[4] + '"' : "";
+    return '<div class="metric' + (m[3] ? " accent" : "") + '"><div class="k">' + m[0] + '</div><div class="v sm num"' + vs + '>' + m[1] + '</div><div class="foot">' + m[2] + '</div></div>';
   }).join("");
 
   // 5 perguntas
@@ -199,10 +201,10 @@
 
   // balanço
   document.getElementById("balanco").innerHTML = [
-    ["renda do mês", brl(d.renda), "in"],
+    ["o que vou receber no mês", brl(d.renda), "in"],
     ["(−) despesas do mês", brl(d.despesas), "out"],
-    ["(−) parcelas de dívidas", brl(d.debtParc), "out"],
-    ["(=) sobra prevista", brl(d.sobra), d.sobra >= 0 ? "in" : "terra"]
+    ["(−) parcelas/faturas que vencem no mês", brl(d.debtParc), "out"],
+    ["(=) resultado do mês", brl(d.sobra), d.sobra >= 0 ? "in" : "terra"]
   ].map(function (r, i) {
     var strong = i === 3 ? ' style="font-weight:500"' : "";
     return '<tr' + strong + '><td>' + r[0] + '</td><td class="r amt num ' + (r[2] === "terra" ? "terra" : "") + '">' + r[1] + '</td></tr>';
@@ -246,7 +248,11 @@
   var gastoPes = d.despesas - gastoEmp;
   var rendaPes = incs2.filter(function (i) { var s = i.scopo || (i.type === "cliente" ? "empresa" : "pessoal"); return s === "pessoal"; }).reduce(function (s, i) { return s + i.amount; }, 0);
   var debtsAll = FOS.list("debts").filter(function (x) { return x.sit !== "quitada"; });
-  var parcEmp = debtsAll.filter(function (x) { return scp(x) === "empresa"; }).reduce(function (s, x) { return s + (x.parcela || 0); }, 0);
+  // parcela/fatura que vence no mês atual (mesma lógica do "a pagar no mês")
+  var _nk = new Date(); var _ckp = _nk.getFullYear() + "-" + (_nk.getMonth() < 9 ? "0" : "") + (_nk.getMonth() + 1);
+  function _addMp(key, n) { var p = key.split("-"); var y = +p[0], m = (+p[1]) - 1 + n; y += Math.floor(m / 12); m = ((m % 12) + 12) % 12; return y + "-" + (m < 9 ? "0" : "") + (m + 1); }
+  function _dueNow(x) { var rest = (x.total || 0) - (x.pagas || 0); if (rest <= 0) return false; var s = x.start || _ckp; return _ckp >= s && _ckp <= _addMp(s, rest - 1); }
+  var parcEmp = debtsAll.filter(function (x) { return scp(x) === "empresa" && _dueNow(x); }).reduce(function (s, x) { return s + (x.parcela || 0); }, 0);
   var parcPes = d.debtParc - parcEmp;
   var saidaPes = gastoPes + parcPes;
   document.getElementById("pjpf").innerHTML =
