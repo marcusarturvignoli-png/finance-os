@@ -182,11 +182,17 @@
       var variaveis = despesas - recorrentes;
       var ativas = d.debts.filter(function (x) { return x.sit !== "quitada"; });
       // a pagar no mês: parcela/fatura que VENCE no mês atual (parcelado ou não — tanto faz)
+      var _MES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
       var _now = new Date();
       var _ck = _now.getFullYear() + "-" + (_now.getMonth() < 9 ? "0" : "") + (_now.getMonth() + 1);
       function _addM(key, n) { var p = key.split("-"); var y = +p[0], m = (+p[1]) - 1 + n; y += Math.floor(m / 12); m = ((m % 12) + 12) % 12; return y + "-" + (m < 9 ? "0" : "") + (m + 1); }
-      function _due(x) { var rest = (x.total || 0) - (x.pagas || 0); if (rest <= 0) return false; var s = x.start || _ck; return _ck >= s && _ck <= _addM(s, rest - 1); }
-      var debtParc = sum(ativas.filter(_due), function (x) { return x.parcela; });
+      function _label(key) { var p = key.split("-"); return _MES[(+p[1]) - 1] + "/" + p[0]; }
+      function _dueKey(x, key) { var rest = (x.total || 0) - (x.pagas || 0); if (rest <= 0) return false; var s = x.start || _ck; return key >= s && key <= _addM(s, rest - 1); }
+      var debtParc = sum(ativas.filter(function (x) { return _dueKey(x, _ck); }), function (x) { return x.parcela; });
+      // próximo mês: o que vence lá
+      var _nk = _addM(_ck, 1);
+      var debtProx = sum(ativas.filter(function (x) { return _dueKey(x, _nk); }), function (x) { return x.parcela; });
+      var proxLabel = _label(_nk);
       var saldoDevedor = sum(ativas, function (x) { return x.saldo; });
       var comprometido = debtParc + recorrentes;
       var totalSaidas = despesas + debtParc;
@@ -201,7 +207,7 @@
       return {
         saldo: saldo, renda: renda, recebida: recebida, aReceber: renda - recebida,
         despesas: despesas, recorrentes: recorrentes, variaveis: variaveis,
-        debtParc: debtParc, saldoDevedor: saldoDevedor, comprometido: comprometido,
+        debtParc: debtParc, debtProx: debtProx, proxLabel: proxLabel, saldoDevedor: saldoDevedor, comprometido: comprometido,
         totalSaidas: totalSaidas, sobra: sobra, livre: livre, pct: pct, meta: meta, health: health,
         cats: cats,
         counts: { accounts: d.accounts.length, incomes: d.incomes.length, transactions: d.transactions.length, debts: ativas.length }
