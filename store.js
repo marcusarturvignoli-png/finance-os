@@ -78,15 +78,26 @@
   function curKey() { var n = new Date(); return n.getFullYear() + "-" + p2(n.getMonth() + 1); }
   function addKey(key, k) { var p = key.split("-"); var y = +p[0], m = (+p[1]) - 1 + k; y += Math.floor(m / 12); m = ((m % 12) + 12) % 12; return y + "-" + p2(m + 1); }
   function keyLabel(key) { var p = key.split("-"); return MES_ABBR[(+p[1]) - 1] + "/" + p[0]; }
-  // mês de início de uma receita, a partir do texto da data prevista (ex.: "10/01/2027" ou "05/03")
-  function incStartKey(inc) {
-    var s = String(inc.date || "");
+  // mês (YYYY-MM) a partir de um texto de data "dd/mm" ou "dd/mm/aaaa"; null se não houver
+  function dateToKey(str) {
+    var s = String(str || "");
     var m = s.match(/(\d{1,2})[\/\-.](\d{1,2})(?:[\/\-.](\d{2,4}))?/);
-    if (!m) return null; // sem data => recorrente desde sempre
+    if (!m) return null;
     var mo = +m[2]; if (mo < 1 || mo > 12) return null;
     var yr = m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : null;
     if (!yr) { var n = new Date(); yr = n.getFullYear(); if (mo < n.getMonth() + 1) yr++; }
     return yr + "-" + p2(mo);
+  }
+  function incStartKey(inc) { return dateToKey(inc.date); } // sem data => recorrente desde sempre
+  // gastos no mês = fixos recorrentes (todo mês) + despesas pontuais no mês da data
+  function expenseInMonth(txs, key) {
+    return txs.reduce(function (a, t) {
+      if (t.type === "receita") return a;
+      var amt = t.amount || 0;
+      if (t.recurring) return a + amt;
+      var sk = dateToKey(t.date) || curKey();
+      return a + (sk === key ? amt : 0);
+    }, 0);
   }
   function incomeInMonth(incomes, key) {
     return incomes.reduce(function (a, i) {
@@ -184,6 +195,8 @@
     monthLabel: keyLabel,
     incomeAt: function (key) { return incomeInMonth(load().incomes, key); },
     debtAt: function (key) { return debtInMonth(load().debts.filter(function (x) { return x.sit !== "quitada"; }), key); },
+    expenseAt: function (key) { return expenseInMonth(load().transactions, key); },
+    payAt: function (key) { var d = load(); return debtInMonth(d.debts.filter(function (x) { return x.sit !== "quitada"; }), key) + expenseInMonth(d.transactions, key); },
 
     reset: function () {
       save(emptyData());
@@ -216,13 +229,13 @@
       var renda = incomeInMonth(d.incomes, _ck);
       var recebida = sum(d.incomes.filter(function (i) { return i.received; }), function (i) { return i.amount; });
       var despesasList = d.transactions.filter(function (t) { return t.type !== "receita"; });
-      var despesas = sum(despesasList, function (t) { return t.amount; });
+      var despesas = expenseInMonth(d.transactions, _ck); // fixos recorrentes + pontuais que caem neste mês
       var recorrentes = sum(despesasList.filter(function (t) { return t.recurring; }), function (t) { return t.amount; });
       var variaveis = despesas - recorrentes;
       var ativas = d.debts.filter(function (x) { return x.sit !== "quitada"; });
       // a pagar no mês: parcela que VENCE no mês atual (e no próximo)
       var debtParc = debtInMonth(ativas, _ck);
-      var debtProx = debtInMonth(ativas, _nk);
+      var debtProx = debtInMonth(ativas, _nk) + expenseInMonth(d.transactions, _nk);
       var proxLabel = keyLabel(_nk);
       var saldoDevedor = sum(ativas, function (x) { return x.saldo; });
       var comprometido = debtParc + recorrentes;

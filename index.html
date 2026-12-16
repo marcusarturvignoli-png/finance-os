@@ -87,11 +87,23 @@
         <div id="proxMes"></div>
       </section>
 
-      <!-- ganho x parcelas, mês a mês -->
+      <!-- lançar: um lugar só -->
       <section class="section">
-        <div class="section-title"><h2>ganho × parcelas · mês a mês</h2><span class="note">o que você ganha e o que paga nas parcelas lançadas</span></div>
+        <div class="section-title"><h2>lançar</h2><span class="note">adicione aqui tudo que entra e que sai</span></div>
+        <div class="actions" style="flex-wrap:wrap;gap:12px">
+          <a class="btn terra" href="nova-divida.html">+ compra / parcela</a>
+          <a class="btn ghost" href="novo-lancamento.html">+ gasto fixo (aluguel, internet)</a>
+          <a class="btn ghost" href="nova-receita.html">+ receita / cliente</a>
+          <a class="btn ghost" href="onboarding.html">+ saldo em conta</a>
+        </div>
+        <p class="deadpan" style="margin-top:14px"><b>Parcela/compra</b>: tem fim e dia de vencimento (ex.: 6×). <b>Gasto fixo</b>: todo mês, sem fim (aluguel, internet) — marque <em>recorrente mensal</em>.</p>
+      </section>
+
+      <!-- ganho x gastos, mês a mês -->
+      <section class="section">
+        <div class="section-title"><h2>ganho × gastos · mês a mês</h2><span class="note">o que você ganha e o que paga por mês</span></div>
         <div class="table-scroll">
-          <table class="table"><thead><tr><th>mês</th><th class="r">vou ganhar</th><th class="r">parcelas que vencem</th><th class="r">sobra / falta</th></tr></thead><tbody id="mesAmes"></tbody></table>
+          <table class="table"><thead><tr><th>mês</th><th class="r">vou ganhar</th><th class="r">parcelas + fixos</th><th class="r">sobra / falta</th></tr></thead><tbody id="mesAmes"></tbody></table>
         </div>
         <p class="deadpan" id="mesAmesNote" style="margin-top:10px"></p>
       </section>
@@ -126,13 +138,6 @@
         <div class="section-title"><h2>empresa × pessoal</h2><span class="note">não misturar o caixa</span></div>
         <div class="metrics" id="pjpf"></div>
         <div id="pjpfNote" style="margin-top:18px"></div>
-      </section>
-
-      <!-- despesas por categoria -->
-      <section class="section">
-        <div class="section-title"><h2>despesas por categoria</h2><span class="note" id="despNote"></span></div>
-        <div id="catList"></div>
-        <a href="despesas.html" class="btn ghost" style="margin-top:22px;display:inline-block">ver módulo de despesas →</a>
       </section>
 
       <footer class="foot">
@@ -188,7 +193,7 @@
   var resColor = d.sobra >= 0 ? "#1f7a4d" : "var(--terra)";
   document.getElementById("dashMetrics").innerHTML = [
     ["a receber no mês", brl(d.renda), d.counts.incomes + " fontes", false, ""],
-    ["a pagar no mês", brl(d.totalSaidas), "parcelas que vencem + despesas", true, ""],
+    ["a pagar no mês", brl(d.totalSaidas), "parcelas + gastos fixos", true, ""],
     ["resultado do mês", (d.sobra >= 0 ? "+ " : "− ") + brl(Math.abs(d.sobra)), d.sobra >= 0 ? "sobra no mês" : "falta no mês", false, resColor],
     ["saldo em contas", brl(d.saldo), d.counts.accounts + (d.counts.accounts === 1 ? " conta" : " contas"), false, ""]
   ].map(function (m) {
@@ -201,13 +206,13 @@
     var ck = FOS.curMonth();
     var html = "";
     for (var m = 0; m < 12; m++) {
-      var key = FOS.addMonth(ck, m), g = FOS.incomeAt(key), pg = FOS.debtAt(key), res = g - pg;
+      var key = FOS.addMonth(ck, m), g = FOS.incomeAt(key), pg = FOS.payAt(key), res = g - pg;
       html += '<tr><td>' + FOS.monthLabel(key) + (m === 0 ? ' <span class="deadpan">(atual)</span>' : '') + '</td>' +
         '<td class="r num">' + brl(g) + '</td><td class="r num">' + brl(pg) + '</td>' +
         '<td class="r num" style="color:' + (res >= 0 ? "#1f7a4d" : "var(--terra)") + '">' + (res >= 0 ? "+ " : "− ") + brl(Math.abs(res)) + '</td></tr>';
     }
     document.getElementById("mesAmes").innerHTML = html;
-    document.getElementById("mesAmesNote").textContent = "Ganho = receitas previstas para cada mês (cada cliente entra no mês em que começa). Parcelas = as que você lançou, caindo no mês de vencimento.";
+    document.getElementById("mesAmesNote").textContent = "Ganho = receitas previstas para cada mês (cada cliente entra no mês em que começa). Gastos = parcelas que vencem no mês + gastos fixos (aluguel, internet) que caem todo mês.";
   })();
 
   // próximo mês — ganho previsto × o que vence lá
@@ -215,7 +220,7 @@
   var sobraProx = ganhoProx - d.debtProx;
   document.getElementById("proxMes").innerHTML =
     '<div class="note-card" style="margin-top:18px"><span class="lab">próximo mês</span><p>Em <b>' + d.proxLabel +
-    '</b> você recebe <b>' + brl(ganhoProx) + '</b> e vencem <b>' + brl(d.debtProx) + '</b> em parcelas — resultado <b style="color:' +
+    '</b> você recebe <b>' + brl(ganhoProx) + '</b> e paga <b>' + brl(d.debtProx) + '</b> em parcelas e gastos fixos — resultado <b style="color:' +
     (sobraProx >= 0 ? "#1f7a4d" : "var(--terra)") + '">' + (sobraProx >= 0 ? "+ " : "− ") + brl(Math.abs(sobraProx)) + '</b>.</p></div>';
 
   // 5 perguntas
@@ -252,22 +257,6 @@
   }).join("");
   rows += '<div class="row"><div class="rt"><b>total consolidado</b><span>' + accs.length + (accs.length === 1 ? " instituição" : " instituições") + '</span></div><div class="rv"><div class="a num" style="font-size:1.2rem">' + brl(d.saldo) + '</div></div></div>';
   document.getElementById("contasList").innerHTML = rows;
-
-  // categorias
-  document.getElementById("despNote").textContent = "realizado · " + brl(d.despesas);
-  if (d.cats.length) {
-    var max = Math.max.apply(null, d.cats.map(function (c) { return c.v; }));
-    var media = d.despesas / d.cats.length;
-    document.getElementById("catList").innerHTML = d.cats.map(function (c) {
-      var w = Math.round(c.v / max * 100);
-      var hot = c.v > media * 1.6;
-      return '<a class="catbar' + (hot ? " hot" : "") + '" href="categoria.html?id=' + encodeURIComponent(c.n) + '" style="color:inherit"><div class="cl">' + FOS.esc(c.n) + '</div>' +
-        '<div class="track"><i style="width:' + w + '%"></i></div>' +
-        '<div class="cv num">' + brl(c.v) + '</div></a>';
-    }).join("");
-  } else {
-    document.getElementById("catList").innerHTML = '<p class="deadpan">Nenhuma despesa lançada ainda.</p>';
-  }
 
   // empresa × pessoal
   var accs2 = FOS.list("accounts");

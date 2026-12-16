@@ -64,7 +64,7 @@
 
       <section class="section">
         <div class="section-title"><h2>mês a mês</h2><span class="note">ganho previsto, parcelas que vencem e resultado</span></div>
-        <div class="table-scroll"><table class="table"><thead><tr><th>mês</th><th class="r">ganho</th><th class="r">parcelas</th><th class="r">resultado</th><th class="r">saldo acumulado</th></tr></thead><tbody id="projTable"></tbody></table></div>
+        <div class="table-scroll"><table class="table"><thead><tr><th>mês</th><th class="r">ganho</th><th class="r">parcelas + fixos</th><th class="r">resultado</th><th class="r">saldo acumulado</th></tr></thead><tbody id="projTable"></tbody></table></div>
       </section>
 
       <footer class="foot">
@@ -93,11 +93,11 @@
   function monthLabel(key) { var p = key.split("-"); return ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"][(+p[1]) - 1] + "/" + String(p[0]).slice(2); }
 
   // ponto de partida — ganho e parcelas deste mês
-  var g1 = FOS.incomeAt(ck), p1 = FOS.debtAt(ck), r1 = g1 - p1, VERDE = "#1f7a4d";
+  var g1 = FOS.incomeAt(ck), p1 = FOS.payAt(ck), r1 = g1 - p1, VERDE = "#1f7a4d";
   document.getElementById("snapshot").innerHTML =
     '<div class="metric"><div class="k">saldo em contas</div><div class="v sm num">' + brl(saldo0) + '</div><div class="foot">ponto de partida</div></div>' +
     '<div class="metric"><div class="k">ganho deste mês</div><div class="v sm num">' + brl(g1) + '</div><div class="foot">receitas previstas</div></div>' +
-    '<div class="metric"><div class="k">parcelas deste mês</div><div class="v sm num">' + brl(p1) + '</div><div class="foot">o que vence agora</div></div>' +
+    '<div class="metric"><div class="k">gastos deste mês</div><div class="v sm num">' + brl(p1) + '</div><div class="foot">parcelas + fixos</div></div>' +
     '<div class="metric"><div class="k">resultado do mês</div><div class="v sm num" style="color:' + (r1 >= 0 ? VERDE : "var(--terra)") + '">' + (r1 >= 0 ? "+ " : "− ") + brl(Math.abs(r1)) + '</div><div class="foot">ganho − parcelas</div></div>';
 
   var N = 12;
@@ -105,7 +105,7 @@
   function project() {
     var acc = [saldo0], rows = [], turn = 0;
     for (var m = 1; m <= N; m++) {
-      var key = FOS.addMonth(ck, m - 1), g = FOS.incomeAt(key), p = FOS.debtAt(key), net = g - p;
+      var key = FOS.addMonth(ck, m - 1), g = FOS.incomeAt(key), p = FOS.payAt(key), net = g - p;
       var prev = acc[m - 1], cur = prev + net; acc.push(cur);
       if (prev < 0 && cur >= 0 && !turn) turn = m;
       rows.push({ key: key, g: g, p: p, net: net, acc: cur });
