@@ -158,6 +158,7 @@
 
 <script src="app.js"></script>
 <script src="store.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script>
 (function () {
   "use strict";
@@ -217,14 +218,16 @@
     document.getElementById("mesAmes").innerHTML = html;
     document.getElementById("mesAmesNote").textContent = "Ganho = receitas previstas para cada mês (cada cliente entra no mês em que começa). Gastos = parcelas que vencem no mês + gastos fixos (aluguel, internet) que caem todo mês.";
 
-    // ---- exportar para Excel (CSV ; com BOM e vírgula decimal) ----
+    // ---- exportar para Excel (.xlsx de verdade, via SheetJS) ----
     function nmoKey(str) { var m = String(str || "").match(/(\d{1,2})[\/\-.](\d{1,2})(?:[\/\-.](\d{2,4}))?/); if (!m) return null; var mo = +m[2]; if (mo < 1 || mo > 12) return null; var yr = m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : (new Date()).getFullYear(); return yr + "-" + (mo < 10 ? "0" : "") + mo; }
-    function n2(v) { return (Math.round((v || 0) * 100) / 100).toFixed(2).replace(".", ","); }
-    function cell(s) { s = String(s == null ? "" : s); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
-    function line() { return Array.prototype.slice.call(arguments).map(cell).join(";"); }
+    var MONEY = "#,##0.00";
+    function fmtCols(ws, cols) {
+      if (!ws["!ref"]) return; var r = XLSX.utils.decode_range(ws["!ref"]);
+      cols.forEach(function (c) { for (var i = r.s.r; i <= r.e.r; i++) { var ad = XLSX.utils.encode_cell({ r: i, c: c }); var cell = ws[ad]; if (cell && typeof cell.v === "number") cell.z = MONEY; } });
+    }
 
     document.getElementById("btnExport").addEventListener("click", function () {
-      var dd = FOS.dashboard();
+      if (!window.XLSX) { alert("O exportador ainda está carregando — tente de novo em 1 segundo."); return; }
       var incs = FOS.list("incomes"), debs = FOS.list("debts").filter(function (x) { return x.sit !== "quitada"; }), txs = FOS.list("transactions");
       var ganho = FOS.incomeAt(ck), gasto = FOS.payAt(ck);
       var aReceber = incs.reduce(function (a, i) {
@@ -232,41 +235,48 @@
         if (i.recurrence === "eventual") return a + (sk === ck ? amt : 0);
         return a + (!sk || ck >= sk ? amt : 0);
       }, 0);
-      var L = [];
-      L.push(line("FINANCE OS — resumo de " + FOS.monthLabel(ck)));
-      L.push("");
-      L.push(line("Ganho previsto do mês", n2(ganho)));
-      L.push(line("A receber ainda (não recebido)", n2(aReceber)));
-      L.push(line("Gastos do mês (parcelas + fixos)", n2(gasto)));
-      L.push(line("Resultado do mês", n2(ganho - gasto)));
-      L.push(""); L.push("");
-      L.push(line("RECEITAS PREVISTAS"));
-      L.push(line("Cliente / fonte", "Valor", "Previsto p/", "Recorrência", "Recebido"));
-      incs.forEach(function (i) { L.push(line(i.source || "—", n2(i.amount), i.date || "", i.recurrence || "", i.received ? "sim" : "não")); });
-      L.push(""); L.push("");
-      L.push(line("GASTOS QUE CAEM EM " + FOS.monthLabel(ck).toUpperCase()));
-      L.push(line("Item", "Valor", "Tipo", "Detalhe"));
+      var wb = XLSX.utils.book_new();
+
+      // Resumo
+      var wsR = XLSX.utils.aoa_to_sheet([
+        ["FINANCE OS — resumo de " + FOS.monthLabel(ck)],
+        [],
+        ["Ganho previsto do mês", ganho],
+        ["A receber ainda (não recebido)", aReceber],
+        ["Gastos do mês (parcelas + fixos)", gasto],
+        ["Resultado do mês", ganho - gasto]
+      ]);
+      wsR["!cols"] = [{ wch: 34 }, { wch: 14 }]; fmtCols(wsR, [1]);
+      XLSX.utils.book_append_sheet(wb, wsR, "Resumo");
+
+      // Receitas
+      var rec = [["Cliente / fonte", "Valor", "Previsto p/", "Recorrência", "Recebido"]];
+      incs.forEach(function (i) { rec.push([i.source || "—", i.amount || 0, i.date || "", i.recurrence || "", i.received ? "sim" : "não"]); });
+      var wsI = XLSX.utils.aoa_to_sheet(rec); wsI["!cols"] = [{ wch: 24 }, { wch: 12 }, { wch: 12 }, { wch: 13 }, { wch: 10 }]; fmtCols(wsI, [1]);
+      XLSX.utils.book_append_sheet(wb, wsI, "Receitas");
+
+      // Gastos do mês
+      var gas = [["Item", "Valor", "Tipo", "Detalhe"]];
       debs.forEach(function (x) {
         var rest = (x.total || 0) - (x.pagas || 0); if (rest <= 0) return;
         var s = x.start || ck; if (!(ck >= s && ck <= FOS.addMonth(s, rest - 1))) return;
-        L.push(line(x.name || "—", n2(x.parcela), "parcela", (x.total > 1 ? x.total + "x · venc. " + FOS.monthLabel(s) : "avulso")));
+        gas.push([x.name || "—", x.parcela || 0, "parcela", (x.total > 1 ? x.total + "x · venc. " + FOS.monthLabel(s) : "avulso")]);
       });
       txs.forEach(function (t) {
         if (t.type === "receita") return; var sk = nmoKey(t.date) || ck;
         if (!(t.recurring || sk === ck)) return;
-        L.push(line(t.desc || "—", n2(t.amount), t.recurring ? "fixo mensal" : "pontual", t.category || ""));
+        gas.push([t.desc || "—", t.amount || 0, t.recurring ? "fixo mensal" : "pontual", t.category || ""]);
       });
-      L.push(""); L.push("");
-      L.push(line("MÊS A MÊS (12 meses)"));
-      L.push(line("Mês", "Vou ganhar", "Parcelas + fixos", "Sobra / Falta"));
-      for (var m2 = 0; m2 < 12; m2++) { var k = FOS.addMonth(ck, m2), g2 = FOS.incomeAt(k), p2 = FOS.payAt(k); L.push(line(FOS.monthLabel(k), n2(g2), n2(p2), n2(g2 - p2))); }
+      var wsG = XLSX.utils.aoa_to_sheet(gas); wsG["!cols"] = [{ wch: 28 }, { wch: 12 }, { wch: 14 }, { wch: 24 }]; fmtCols(wsG, [1]);
+      XLSX.utils.book_append_sheet(wb, wsG, "Gastos do mês");
 
-      var csv = "﻿" + L.join("\r\n");
-      var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      var url = URL.createObjectURL(blob), a = document.createElement("a");
-      a.href = url; a.download = "finance-os-" + ck + ".csv";
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+      // Mês a mês
+      var mm = [["Mês", "Vou ganhar", "Parcelas + fixos", "Sobra / Falta"]];
+      for (var m2 = 0; m2 < 12; m2++) { var k = FOS.addMonth(ck, m2), g2 = FOS.incomeAt(k), p2 = FOS.payAt(k); mm.push([FOS.monthLabel(k), g2, p2, g2 - p2]); }
+      var wsM = XLSX.utils.aoa_to_sheet(mm); wsM["!cols"] = [{ wch: 12 }, { wch: 14 }, { wch: 16 }, { wch: 14 }]; fmtCols(wsM, [1, 2, 3]);
+      XLSX.utils.book_append_sheet(wb, wsM, "Mês a mês");
+
+      XLSX.writeFile(wb, "finance-os-" + ck + ".xlsx");
     });
   })();
 
